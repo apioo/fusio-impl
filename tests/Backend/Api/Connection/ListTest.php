@@ -100,8 +100,16 @@ class ListTest extends DbTestCase
             "class": "Fusio.Adapter.SdkFabric.Connection.OpenAI"
         },
         {
+            "name": "SDK-Slack",
+            "class": "Fusio.Adapter.SdkFabric.Connection.Slack"
+        },
+        {
             "name": "SDK-Starwars",
             "class": "Fusio.Adapter.SdkFabric.Connection.Starwars"
+        },
+        {
+            "name": "SDK-Twilio",
+            "class": "Fusio.Adapter.SdkFabric.Connection.Twilio"
         },
         {
             "name": "SDK-Twitter",
