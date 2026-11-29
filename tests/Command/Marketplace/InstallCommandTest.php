@@ -87,7 +87,7 @@ class InstallCommandTest extends DbTestCase
         $this->assertEquals('Installed action fusio/Twitter-CreateTweet', trim($actual));
 
         $row = $this->connection->fetchAssociative('SELECT id, class, config FROM fusio_action WHERE name = :name', [
-            'name' => 'fusio-BulkInsert',
+            'name' => 'fusio-Twitter-CreateTweet',
         ]);
 
         $this->assertNotEmpty($row);

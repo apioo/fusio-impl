@@ -59,11 +59,11 @@ class ListCommandTest extends DbTestCase
         );
 
         $commandTester = new CommandTester($command);
-        $commandTester->execute(['type' => 'action', 'query' => 'BulkInsert']);
+        $commandTester->execute(['type' => 'action', 'query' => 'CreateTweet']);
 
         $actual = $commandTester->getDisplay();
 
-        $actions = ['BulkInsert'];
+        $actions = ['Twitter-CreateTweet'];
         foreach ($actions as $actionName) {
             $this->assertTrue(str_contains($actual, $actionName), $actual);
         }
