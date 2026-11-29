@@ -70,7 +70,7 @@ class EntityTest extends DbTestCase
             $this->markTestSkipped('Marketplace not enabled');
         }
 
-        $response = $this->sendRequest('/backend/marketplace/bundle/fusio/BulkInsert', 'POST', [
+        $response = $this->sendRequest('/backend/marketplace/bundle/fusio/hello-world', 'POST', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ], json_encode([
@@ -90,7 +90,7 @@ class EntityTest extends DbTestCase
 
         Environment::getContainer()->get('config')->set('psx_debug', false);
 
-        $response = $this->sendRequest('/backend/marketplace/bundle/fusio/BulkInsert', 'PUT', [
+        $response = $this->sendRequest('/backend/marketplace/bundle/fusio/hello-world', 'PUT', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ]);
@@ -114,7 +114,7 @@ JSON;
             $this->markTestSkipped('Marketplace not enabled');
         }
 
-        $response = $this->sendRequest('/backend/marketplace/bundle/fusio/BulkInsert', 'DELETE', [
+        $response = $this->sendRequest('/backend/marketplace/bundle/fusio/hello-world', 'DELETE', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ]);

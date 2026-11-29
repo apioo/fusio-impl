@@ -81,15 +81,15 @@ class UpdateCommandTest extends DbTestCase
         $commandTester = new CommandTester($command);
         $commandTester->execute([
             'type' => 'action',
-            'name' => 'fusio/BulkInsert',
+            'name' => 'fusio/Twitter-CreateTweet',
         ]);
 
         $actual = $commandTester->getDisplay();
 
-        $this->assertEquals('Updated action fusio/BulkInsert', trim($actual));
+        $this->assertEquals('Updated action fusio/Twitter-CreateTweet', trim($actual));
 
         $row = $this->connection->fetchAssociative('SELECT id, class, config FROM fusio_action WHERE name = :name', [
-            'name' => 'fusio-BulkInsert',
+            'name' => 'fusio-Twitter-CreateTweet',
         ]);
 
         $this->assertNotEmpty($row);
@@ -107,7 +107,7 @@ class UpdateCommandTest extends DbTestCase
         $commandTester = new CommandTester($command);
         $commandTester->execute([
             'type' => 'action',
-            'name' => 'fusio/BulkInsert',
+            'name' => 'fusio/Twitter-CreateTweet',
         ]);
     }
 }

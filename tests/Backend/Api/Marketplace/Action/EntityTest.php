@@ -35,7 +35,7 @@ class EntityTest extends DbTestCase
 {
     public function testGet(): void
     {
-        $response = $this->sendRequest('/backend/marketplace/action/fusio/BulkInsert', 'GET', [
+        $response = $this->sendRequest('/backend/marketplace/action/fusio/Twitter-CreateTweet', 'GET', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ]);
@@ -44,9 +44,9 @@ class EntityTest extends DbTestCase
         $data = \json_decode($body, true);
 
         $this->assertEquals(200, $response->getStatusCode(), $body);
-        $this->assertEquals('BulkInsert', $data['name']);
+        $this->assertEquals('Twitter-CreateTweet', $data['name']);
         $this->assertEquals('fusio', $data['author']['name']);
-        $this->assertEquals('This action inserts multiple rows', $data['summary']);
+        $this->assertEquals('Publish a tweet on Twitter / X', $data['summary']);
     }
 
     public function testGetNotFound(): void
@@ -70,7 +70,7 @@ class EntityTest extends DbTestCase
             $this->markTestSkipped('Marketplace not enabled');
         }
 
-        $response = $this->sendRequest('/backend/marketplace/action/fusio/BulkInsert', 'POST', [
+        $response = $this->sendRequest('/backend/marketplace/action/fusio/Twitter-CreateTweet', 'POST', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ], json_encode([
@@ -90,7 +90,7 @@ class EntityTest extends DbTestCase
 
         Environment::getContainer()->get('config')->set('psx_debug', false);
 
-        $response = $this->sendRequest('/backend/marketplace/action/fusio/BulkInsert', 'PUT', [
+        $response = $this->sendRequest('/backend/marketplace/action/fusio/Twitter-CreateTweet', 'PUT', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ]);
@@ -114,7 +114,7 @@ JSON;
             $this->markTestSkipped('Marketplace not enabled');
         }
 
-        $response = $this->sendRequest('/backend/marketplace/action/fusio/BulkInsert', 'DELETE', [
+        $response = $this->sendRequest('/backend/marketplace/action/fusio/Twitter-CreateTweet', 'DELETE', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ]);
