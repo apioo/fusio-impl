@@ -82,7 +82,7 @@ readonly class GetIndex implements ActionInterface
 
                 $actions[] = [
                     'name' => $author->getName() . ' / ' . $object->getName(),
-                    'description' => $object->getDescription(),
+                    'description' => $object->getSummary(),
                     'class' => $author->getName() . '/' . $object->getName(),
                 ];
             }
