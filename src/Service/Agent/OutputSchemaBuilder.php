@@ -22,7 +22,8 @@ namespace Fusio\Impl\Service\Agent;
 
 use Fusio\Impl\Framework\Schema\Scheme;
 use Fusio\Impl\Table\Generated\OperationRow;
-use PSX\Schema\Generator\JsonSchemaOpenAI;
+use PSX\Schema\Generator\Config;
+use PSX\Schema\Generator\JsonSchema;
 use PSX\Schema\SchemaManager;
 
 /**
@@ -55,6 +56,14 @@ readonly class OutputSchemaBuilder
 
         $schema = $this->schemaManager->getSchema($outgoing);
 
-        return new JsonSchemaOpenAI()->toArray($schema->getDefinitions(), $schema->getRoot());
+        // we dont use the strict OpenAI schema since a response omits all properties which have a null value
+        $config = new Config();
+        $config->put('defs_keyword', true);
+        $config->put('resolve_parent_properties', true);
+
+        $result = new JsonSchema($config)->toArray($schema->getDefinitions(), $schema->getRoot());
+
+        // the MCP specification only allows an object as output schema
+        return ($result['type'] ?? null) === 'object' ? $result : [];
     }
 }

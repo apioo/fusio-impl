@@ -32,6 +32,7 @@ use Mcp\Schema\ToolAnnotations;
 use PSX\Record\Record;
 use PSX\Sql\Condition;
 use PSX\Sql\OrderBy;
+use stdClass;
 
 /**
  * ToolLoader
@@ -96,7 +97,13 @@ readonly class ToolLoader
 
                 $response = $this->invoker->invoke($operation, $arguments);
 
-                return (string) $response->getBody();
+                $body = (string) $response->getBody();
+
+                // return an object so that the SDK also provides it as structured content, we decode not into an array
+                // to preserve empty objects
+                $data = json_decode($body);
+
+                return $data instanceof stdClass ? $data : $body;
             });
         }
     }
