@@ -25,6 +25,8 @@ use Fusio\Impl\Table\Generated\OperationRow;
 use PSX\Api\Util\Inflection;
 use PSX\Json\Parser;
 use PSX\Schema\Definitions;
+use PSX\Schema\Generator\Config;
+use PSX\Schema\Generator\JsonSchema;
 use PSX\Schema\Generator\JsonSchemaOpenAI;
 use PSX\Schema\Parser\TypeSchema;
 use PSX\Schema\SchemaManager;
@@ -49,16 +51,19 @@ readonly class InputSchemaBuilder
     }
 
     /**
+     * The strict mode generates a schema for OpenAI structured outputs, which requires all properties and does not allow
+     * arbitrary keys. Disable it if the consumer supports plain JSON schema, i.e. to keep free-form maps
+     *
      * @return array<string, mixed>
      */
-    public function build(OperationRow $operation): array
+    public function build(OperationRow $operation, bool $strict = true): array
     {
         $rootType = new StructDefinitionType();
         $definitions = new Definitions();
 
         $names = Inflection::extractPlaceholderNames($operation->getHttpPath());
         foreach ($names as $name) {
-            $rootType->addProperty($name, PropertyTypeFactory::getString());
+            $rootType->addProperty($name, PropertyTypeFactory::getString()->setNullable(false));
         }
 
         $this->buildSchemaFromParameters($operation, $rootType);
@@ -72,7 +77,7 @@ readonly class InputSchemaBuilder
 
             $payload = $this->schemaManager->getSchema($incoming);
 
-            $rootType->addProperty('payload', PropertyTypeFactory::getReference($payload->getRoot()));
+            $rootType->addProperty('payload', PropertyTypeFactory::getReference($payload->getRoot())->setNullable(false));
 
             $definitions->addSchema('Payload', $payload);
         }
@@ -80,7 +85,21 @@ readonly class InputSchemaBuilder
         $rootName = 'Root_' . uniqid();
         $definitions->addType($rootName, $rootType);
 
-        return new JsonSchemaOpenAI()->toArray($definitions, $rootName);
+        return $this->newGenerator($strict)->toArray($definitions, $rootName);
+    }
+
+    private function newGenerator(bool $strict): JsonSchema
+    {
+        if ($strict) {
+            return new JsonSchemaOpenAI();
+        }
+
+        $config = new Config();
+        $config->put('defs_keyword', true);
+        $config->put('resolve_parent_properties', true);
+        $config->put('normalize_property_names', true);
+
+        return new JsonSchema($config);
     }
 
     private function buildSchemaFromParameters(OperationRow $operation, StructDefinitionType $rootType): void

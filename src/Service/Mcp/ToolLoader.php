@@ -61,7 +61,7 @@ readonly class ToolLoader
 
         $operations = $this->operationTable->findAll($condition, 0, 1024, Table\Generated\OperationColumn::NAME, OrderBy::ASC);
         foreach ($operations as $operation) {
-            $inputSchema = $this->inputSchemaBuilder->build($operation);
+            $inputSchema = $this->inputSchemaBuilder->build($operation, strict: false);
             if (count($inputSchema) === 0) {
                 continue;
             }
