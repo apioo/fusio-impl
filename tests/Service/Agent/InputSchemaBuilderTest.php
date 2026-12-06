@@ -24,6 +24,7 @@ use Fusio\Impl\Service\Agent\InputSchemaBuilder;
 use Fusio\Impl\Table\Generated\OperationRow;
 use Fusio\Model\Backend\ConnectionUpdate;
 use PHPUnit\Framework\TestCase;
+use PSX\Schema\Exception\GeneratorException;
 use PSX\Schema\SchemaManager;
 
 /**
@@ -37,9 +38,10 @@ class InputSchemaBuilderTest extends TestCase
 {
     public function testBuildStrict(): void
     {
-        $schema = $this->build(true);
+        // the strict OpenAI schema can not describe free-form maps
+        $this->expectException(GeneratorException::class);
 
-        $this->assertFalse($schema['$defs']['ConnectionConfig']['additionalProperties']);
+        $this->build(true);
     }
 
     public function testBuildNotStrictAllowsArbitraryMapKeys(): void

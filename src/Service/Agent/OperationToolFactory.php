@@ -61,7 +61,10 @@ readonly class OperationToolFactory implements ToolFactoryInterface
 
         $operations = $this->operationTable->findAll($condition, 0, 1024, Table\Generated\OperationColumn::NAME, OrderBy::ASC);
         foreach ($operations as $operation) {
-            $inputSchema = $this->inputSchemaBuilder->build($operation);
+            // we use a plain JSON schema, the strict schema can not describe free-form maps and the tool definitions
+            // are not sent as strict function calls to the provider
+            $inputSchema = $this->inputSchemaBuilder->build($operation, strict: false);
+
             if (count($inputSchema) === 0) {
                 continue;
             }

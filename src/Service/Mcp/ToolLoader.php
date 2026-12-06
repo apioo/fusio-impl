@@ -27,8 +27,10 @@ use Fusio\Impl\Service\JsonRPC\RPCInvoker;
 use Fusio\Impl\Service\System\FrameworkConfig;
 use Fusio\Impl\Table;
 use Mcp\Capability\RegistryInterface;
+use Mcp\Exception\ToolCallException;
 use Mcp\Schema\Tool;
 use Mcp\Schema\ToolAnnotations;
+use PSX\Http\Exception\StatusCodeException;
 use PSX\Record\Record;
 use PSX\Sql\Condition;
 use PSX\Sql\OrderBy;
@@ -95,7 +97,17 @@ readonly class ToolLoader
             $registry->registerTool($tool, function (array $arguments) use ($operation) {
                 $arguments = Record::fromArray($arguments);
 
-                $response = $this->invoker->invoke($operation, $arguments);
+                try {
+                    $response = $this->invoker->invoke($operation, $arguments);
+                } catch (StatusCodeException $e) {
+                    // a client error i.e. 404 or 400 is a regular tool result which the model can react to, everything
+                    // else stays an internal error so that no internal details are leaked
+                    if ($e->getStatusCode() >= 400 && $e->getStatusCode() < 500) {
+                        throw new ToolCallException($e->getMessage(), previous: $e);
+                    }
+
+                    throw $e;
+                }
 
                 $body = (string) $response->getBody();
 
