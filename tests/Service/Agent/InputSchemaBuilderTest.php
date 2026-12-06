@@ -50,6 +50,9 @@ class InputSchemaBuilderTest extends TestCase
         $this->assertEquals(['connection_id', 'payload'], $schema['required']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function build(bool $strict): array
     {
         $operation = new OperationRow();
