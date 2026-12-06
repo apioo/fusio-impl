@@ -27,6 +27,7 @@ use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Provider\ConnectionProvider;
 use PSX\Http\Exception\InternalServerErrorException;
+use PSX\Http\Exception\BadRequestException;
 
 /**
  * GetForm
@@ -43,8 +44,12 @@ readonly class GetForm implements ActionInterface
 
     public function handle(RequestInterface $request, ParametersInterface $configuration, ContextInterface $context): mixed
     {
+        $className = $request->get('class');
+        if (!is_string($className) || $className === '') {
+            throw new BadRequestException('Provided no class');
+        }
+
         try {
-            $className = $request->get('class');
             $form = $this->connectionProvider->getForm($className);
 
             return $form instanceof Container ? $form : new Container();

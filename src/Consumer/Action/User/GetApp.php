@@ -43,10 +43,20 @@ readonly class GetApp implements ActionInterface
 
     public function handle(RequestInterface $request, ParametersInterface $configuration, ContextInterface $context): mixed
     {
+        $clientId = $request->get('client_id');
+        if (!is_string($clientId) || $clientId === '') {
+            throw new StatusCode\BadRequestException('Provided no client_id');
+        }
+
+        $scope = $request->get('scope');
+        if (!is_string($scope)) {
+            $scope = null;
+        }
+
         $app = $this->view->getEntityByAppKey(
             $context->getTenantId(),
-            $request->get('client_id'),
-            $request->get('scope')
+            $clientId,
+            $scope
         );
 
         if (empty($app)) {

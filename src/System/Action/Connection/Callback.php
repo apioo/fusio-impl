@@ -26,6 +26,7 @@ use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Service\Connection;
 use Fusio\Impl\Service\System\ContextFactory;
+use PSX\Http\Exception\BadRequestException;
 
 /**
  * Callback
@@ -42,10 +43,17 @@ readonly class Callback implements ActionInterface
 
     public function handle(RequestInterface $request, ParametersInterface $configuration, ContextInterface $context): mixed
     {
+        $name = $request->get('name');
+        $code = $request->get('code');
+        $state = $request->get('state');
+        if (!is_string($name) || !is_string($code) || !is_string($state)) {
+            throw new BadRequestException('Provided no name, code or state');
+        }
+
         $this->tokenService->fetchByCode(
-            $request->get('name'),
-            $request->get('code'),
-            $request->get('state'),
+            $name,
+            $code,
+            $state,
             $this->contextFactory->newAnonymousContext()
         );
 

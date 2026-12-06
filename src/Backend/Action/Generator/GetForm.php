@@ -26,6 +26,7 @@ use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Service\Generator;
 use PSX\Http\Exception\InternalServerErrorException;
+use PSX\Http\Exception\BadRequestException;
 
 /**
  * GetForm
@@ -42,8 +43,13 @@ readonly class GetForm implements ActionInterface
 
     public function handle(RequestInterface $request, ParametersInterface $configuration, ContextInterface $context): mixed
     {
+        $provider = $request->get('provider');
+        if (!is_string($provider) || $provider === '') {
+            throw new BadRequestException('Provided no provider');
+        }
+
         try {
-            return $this->generatorService->getForm($request->get('provider'));
+            return $this->generatorService->getForm($provider);
         } catch (\Throwable $e) {
             throw new InternalServerErrorException($e->getMessage(), $e);
         }
