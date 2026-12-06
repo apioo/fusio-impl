@@ -15,6 +15,7 @@
     "psx/framework": "^8.0",
     "psx/openssl": "^2.0",
     "psx/cloudevents": "^1.0",
+    "typeapi/editor": "^1.3",
     "fusio/cli": "^5.0",
     "fusio/model": "^5.0",
     "fusio/engine": "^6.0",
