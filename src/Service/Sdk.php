@@ -112,7 +112,8 @@ readonly class Sdk
             if (is_file($sdkZip)) {
                 $result[$type] = $this->frameworkConfig->getUrl('sdk', $fileName);
             } else {
-                $result[$type] = null;
+                // an empty string means that the SDK was not generated yet
+                $result[$type] = '';
             }
         }
 
