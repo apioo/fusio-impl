@@ -16649,7 +16649,7 @@
           "type": "string"
         }
       },
-      "discriminator": "type",
+      "discriminator": "element",
       "mapping": {
         "Common_FormElementAction": "action",
         "Common_FormElementAgent": "agent",
