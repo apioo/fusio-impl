@@ -98,7 +98,7 @@ JSON;
         ], json_encode([
             'event' => 'foo-event',
             'name' => 'foofoo',
-            'endpoint' => 'http://127.0.0.1/changed-callback.php',
+            'endpoint' => 'http://10.0.0.5/changed-callback.php',
         ]));
 
         $body = (string) $response->getBody();
@@ -130,7 +130,7 @@ JSON;
         $this->assertEquals(2, $row['user_id']);
         $this->assertEquals(1, $row['status']);
         $this->assertEquals('foofoo', $row['name']);
-        $this->assertEquals('http://127.0.0.1/changed-callback.php', $row['endpoint']);
+        $this->assertEquals('http://10.0.0.5/changed-callback.php', $row['endpoint']);
     }
 
     public function testDelete(): void

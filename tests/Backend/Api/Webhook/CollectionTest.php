@@ -93,7 +93,7 @@ JSON;
             'eventId'  => $this->eventId,
             'userId'   => 1,
             'name'     => 'foo',
-            'endpoint' => 'http://localhost',
+            'endpoint' => 'http://10.0.0.5',
         ]));
 
         $body = (string) $response->getBody();
@@ -126,7 +126,7 @@ JSON;
         $this->assertEquals($this->eventId, $row['event_id']);
         $this->assertEquals(1, $row['user_id']);
         $this->assertEquals('foo', $row['name']);
-        $this->assertEquals('http://localhost', $row['endpoint']);
+        $this->assertEquals('http://10.0.0.5', $row['endpoint']);
     }
 
     public function testPut(): void

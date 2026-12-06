@@ -117,7 +117,7 @@ JSON;
         ], json_encode([
             'event' => 'foo-event',
             'name' => 'test',
-            'endpoint' => 'http://127.0.0.1/new-callback.php',
+            'endpoint' => 'http://10.0.0.5/new-callback.php',
         ]));
 
         $body = (string) $response->getBody();
@@ -143,7 +143,7 @@ JSON;
         $this->assertEquals(2, $row['user_id']);
         $this->assertEquals(1, $row['status']);
         $this->assertEquals('test', $row['name']);
-        $this->assertEquals('http://127.0.0.1/new-callback.php', $row['endpoint']);
+        $this->assertEquals('http://10.0.0.5/new-callback.php', $row['endpoint']);
     }
 
     public function testPostEmptyEndpoint(): void

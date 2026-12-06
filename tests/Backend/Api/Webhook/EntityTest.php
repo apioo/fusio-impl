@@ -113,7 +113,7 @@ JSON;
             'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
         ], json_encode([
             'name' => 'baz',
-            'endpoint' => 'http://localhost',
+            'endpoint' => 'http://10.0.0.5',
         ]));
 
         $body = (string) $response->getBody();
@@ -144,7 +144,7 @@ JSON;
         $this->assertEquals($this->eventId, $row['event_id']);
         $this->assertEquals(1, $row['user_id']);
         $this->assertEquals('baz', $row['name']);
-        $this->assertEquals('http://localhost', $row['endpoint']);
+        $this->assertEquals('http://10.0.0.5', $row['endpoint']);
     }
 
     public function testDelete(): void
