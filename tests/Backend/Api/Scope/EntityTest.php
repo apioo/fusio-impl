@@ -58,6 +58,7 @@ class EntityTest extends DbTestCase
 {
     "kind": "[kind]",
     "id": 61,
+    "status": 1,
     "name": "bar",
     "description": "Bar access",
     "operations": [
@@ -167,6 +168,7 @@ JSON;
 {
     "kind": "[kind]",
     "id": 61,
+    "status": 1,
     "name": "bar",
     "description": "Bar access",
     "operations": [
@@ -275,6 +277,23 @@ JSON;
         $this->assertEquals(404, $response->getStatusCode(), $body);
         $this->assertFalse($data->success);
         $this->assertStringStartsWith('Could not find scope', $data->message);
+    }
+
+    public function testGetDeleted(): void
+    {
+        $this->connection->executeStatement('UPDATE fusio_scope SET status = :status WHERE id = :id', ['status' => Table\Scope::STATUS_DELETED, 'id' => $this->id]);
+
+        $response = $this->sendRequest('/backend/scope/' . $this->id, 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ]);
+
+        $body = (string) $response->getBody();
+        $data = \json_decode($body);
+
+        $this->assertEquals(410, $response->getStatusCode(), $body);
+        $this->assertFalse($data->success);
+        $this->assertStringStartsWith('Scope was deleted', $data->message);
     }
 
     public function testPost(): void

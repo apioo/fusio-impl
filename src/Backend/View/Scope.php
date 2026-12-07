@@ -64,6 +64,7 @@ class Scope extends ViewAbstract
             'entry' => $builder->doCollection([$this->getTable(Table\Scope::class), 'findAll'], [$condition, $startIndex, $count, $sortBy, $sortOrder], [
                 'kind' => $builder->fieldValue(Service\TypeSystem\KindBuilder::build(Model\Backend\Scope::class)),
                 'id' => $builder->fieldInteger(Table\Generated\ScopeTable::COLUMN_ID),
+                'status' => $builder->fieldInteger(Table\Generated\ScopeTable::COLUMN_STATUS),
                 'name' => Table\Generated\ScopeTable::COLUMN_NAME,
                 'description' => Table\Generated\ScopeTable::COLUMN_DESCRIPTION,
                 'metadata' => $builder->fieldJson(Table\Generated\ScopeTable::COLUMN_METADATA),
@@ -80,6 +81,7 @@ class Scope extends ViewAbstract
         $definition = $builder->doEntity([$this->getTable(Table\Scope::class), 'findOneByIdentifier'], [$context->getTenantId(), $context->getUser()->getCategoryId(), $id], [
             'kind' => $builder->fieldValue(Service\TypeSystem\KindBuilder::build(Model\Backend\Scope::class)),
             'id' => $builder->fieldInteger(Table\Generated\ScopeTable::COLUMN_ID),
+            'status' => $builder->fieldInteger(Table\Generated\ScopeTable::COLUMN_STATUS),
             'name' => Table\Generated\ScopeTable::COLUMN_NAME,
             'description' => Table\Generated\ScopeTable::COLUMN_DESCRIPTION,
             'metadata' => $builder->fieldJson(Table\Generated\ScopeTable::COLUMN_METADATA),

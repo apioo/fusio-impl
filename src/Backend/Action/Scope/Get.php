@@ -25,6 +25,7 @@ use Fusio\Engine\ContextInterface;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Backend\View;
+use Fusio\Impl\Table;
 use PSX\Http\Exception as StatusCode;
 
 /**
@@ -49,6 +50,10 @@ readonly class Get implements ActionInterface
 
         if (empty($scope)) {
             throw new StatusCode\NotFoundException('Could not find scope');
+        }
+
+        if ($scope['status'] == Table\Scope::STATUS_DELETED) {
+            throw new StatusCode\GoneException('Scope was deleted');
         }
 
         return $scope;
