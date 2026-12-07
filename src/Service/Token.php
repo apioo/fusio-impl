@@ -22,6 +22,7 @@ namespace Fusio\Impl\Service;
 
 use DateInterval;
 use DateTime;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Fusio\Impl\Authorization\TokenGenerator;
 use Fusio\Impl\Authorization\UserContext;
@@ -223,10 +224,7 @@ readonly class Token
     private function getExpires(DateInterval|DateTimeInterface $expire, DateTimeInterface $now): DateTimeInterface
     {
         if ($expire instanceof DateInterval) {
-            $expires = new DateTime();
-            $expires->add($expire);
-
-            return $expires;
+            return DateTimeImmutable::createFromInterface($now)->add($expire);
         } else {
             $diff = $now->diff($expire);
             if ($diff->days > 365) {
