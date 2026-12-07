@@ -66,4 +66,34 @@ JSON;
         $this->assertEquals(200, $response->getStatusCode(), $body);
         $this->assertJsonStringEqualsJsonString($expect, $body, $body);
     }
+
+    public function testGetUnknownClass(): void
+    {
+        $response = $this->sendRequest('/backend/capability/identity/form?class=Foo.Bar.Unknown', 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ]);
+
+        $body = (string) $response->getBody();
+        $data = json_decode($body);
+
+        $this->assertEquals(404, $response->getStatusCode(), $body);
+        $this->assertFalse($data->success);
+        $this->assertStringStartsWith('Could not find provider', $data->message);
+    }
+
+    public function testGetNoClass(): void
+    {
+        $response = $this->sendRequest('/backend/capability/identity/form', 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ]);
+
+        $body = (string) $response->getBody();
+        $data = json_decode($body);
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+        $this->assertFalse($data->success);
+        $this->assertStringStartsWith('Provided no class', $data->message);
+    }
 }

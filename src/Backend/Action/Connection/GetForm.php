@@ -22,12 +22,15 @@ namespace Fusio\Impl\Backend\Action\Connection;
 
 use Fusio\Engine\ActionInterface;
 use Fusio\Engine\ContextInterface;
+use Fusio\Engine\Exception\NotFoundException as ProviderNotFoundException;
 use Fusio\Engine\Form\Container;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Provider\ConnectionProvider;
 use PSX\Http\Exception\InternalServerErrorException;
+use PSX\Http\Exception\NotFoundException;
 use PSX\Http\Exception\BadRequestException;
+use Throwable;
 
 /**
  * GetForm
@@ -53,7 +56,9 @@ readonly class GetForm implements ActionInterface
             $form = $this->connectionProvider->getForm($className);
 
             return $form instanceof Container ? $form : new Container();
-        } catch (\Throwable $e) {
+        } catch (ProviderNotFoundException $e) {
+            throw new NotFoundException($e->getMessage(), $e);
+        } catch (Throwable $e) {
             throw new InternalServerErrorException($e->getMessage(), $e);
         }
     }

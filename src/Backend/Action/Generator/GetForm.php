@@ -22,11 +22,14 @@ namespace Fusio\Impl\Backend\Action\Generator;
 
 use Fusio\Engine\ActionInterface;
 use Fusio\Engine\ContextInterface;
+use Fusio\Engine\Exception\NotFoundException as ProviderNotFoundException;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Service\Generator;
 use PSX\Http\Exception\InternalServerErrorException;
+use PSX\Http\Exception\NotFoundException;
 use PSX\Http\Exception\BadRequestException;
+use Throwable;
 
 /**
  * GetForm
@@ -50,7 +53,9 @@ readonly class GetForm implements ActionInterface
 
         try {
             return $this->generatorService->getForm($provider);
-        } catch (\Throwable $e) {
+        } catch (ProviderNotFoundException $e) {
+            throw new NotFoundException($e->getMessage(), $e);
+        } catch (Throwable $e) {
             throw new InternalServerErrorException($e->getMessage(), $e);
         }
     }
