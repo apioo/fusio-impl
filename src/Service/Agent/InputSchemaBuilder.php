@@ -98,6 +98,7 @@ readonly class InputSchemaBuilder
         $config->put('defs_keyword', true);
         $config->put('resolve_parent_properties', true);
         $config->put('normalize_property_names', true);
+        $config->put('discriminated_value_as_enum', true);
 
         return new JsonSchema($config);
     }
