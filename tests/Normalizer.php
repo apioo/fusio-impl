@@ -48,6 +48,11 @@ class Normalizer
         return preg_replace('/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/m', '[datetime]', $data);
     }
 
+    public static function normalizeDate(string $data): string
+    {
+        return preg_replace('/"\d{4}-\d{2}-\d{2}"/m', '"[date]"', $data);
+    }
+
     public static function normalizeHttpDateTime(string $data): string
     {
         return preg_replace('/\w{3}, \d{2} \w{3} \d{4} \d{2}:\d{2}:\d{2} GMT/m', '[datetime]', $data);

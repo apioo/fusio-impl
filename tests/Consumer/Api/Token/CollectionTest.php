@@ -42,7 +42,7 @@ class CollectionTest extends DbTestCase
         ]);
 
         $body = (string) $response->getBody();
-        $body = Normalizer::normalize($body);
+        $body = Normalizer::normalizeDate(Normalizer::normalize($body));
 
         $expect = <<<'JSON'
 {
@@ -60,7 +60,7 @@ class CollectionTest extends DbTestCase
                 "bar"
             ],
             "ip": "127.0.0.1",
-            "expire": "[datetime]",
+            "expire": "[date]",
             "date": "[datetime]"
         },
         {
@@ -72,7 +72,7 @@ class CollectionTest extends DbTestCase
                 "consumer"
             ],
             "ip": "127.0.0.1",
-            "expire": "[datetime]",
+            "expire": "[date]",
             "date": "[datetime]"
         },
         {
@@ -84,7 +84,7 @@ class CollectionTest extends DbTestCase
                 "bar"
             ],
             "ip": "127.0.0.1",
-            "expire": "[datetime]",
+            "expire": "[date]",
             "date": "[datetime]"
         },
         {
@@ -97,7 +97,7 @@ class CollectionTest extends DbTestCase
                 "authorization"
             ],
             "ip": "127.0.0.1",
-            "expire": "[datetime]",
+            "expire": "[date]",
             "date": "[datetime]"
         }
     ]
@@ -116,7 +116,7 @@ JSON;
         ]);
 
         $body = (string) $response->getBody();
-        $body = Normalizer::normalize($body);
+        $body = Normalizer::normalizeDate(Normalizer::normalize($body));
 
         $expect = <<<'JSON'
 {
@@ -134,7 +134,7 @@ JSON;
                 "bar"
             ],
             "ip": "127.0.0.1",
-            "expire": "[datetime]",
+            "expire": "[date]",
             "date": "[datetime]"
         },
         {
@@ -146,7 +146,7 @@ JSON;
                 "bar"
             ],
             "ip": "127.0.0.1",
-            "expire": "[datetime]",
+            "expire": "[date]",
             "date": "[datetime]"
         }
     ]

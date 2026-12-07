@@ -43,7 +43,7 @@ class EntityTest extends DbTestCase
         ]);
 
         $body = (string) $response->getBody();
-        $body = Normalizer::normalize($body);
+        $body = Normalizer::normalizeDate(Normalizer::normalize($body));
 
         $data = json_decode($body);
         $sec  = $data->appSecret ?? null;
@@ -60,7 +60,7 @@ class EntityTest extends DbTestCase
         "authorization"
     ],
     "ip": "127.0.0.1",
-    "expire": "[datetime]",
+    "expire": "[date]",
     "date": "[datetime]"
 }
 JSON;
@@ -143,7 +143,7 @@ JSON;
         ]);
 
         $body = (string) $response->getBody();
-        $body = Normalizer::normalize($body);
+        $body = Normalizer::normalizeDate(Normalizer::normalize($body));
 
         $expect = <<<'JSON'
 {

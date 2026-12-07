@@ -67,7 +67,7 @@ class Token extends ViewAbstract
                 'name' => Table\Generated\TokenTable::COLUMN_NAME,
                 'scopes' => $builder->fieldCsv(Table\Generated\TokenTable::COLUMN_SCOPE),
                 'ip' => Table\Generated\TokenTable::COLUMN_IP,
-                'expire' => $builder->fieldDateTime(Table\Generated\TokenTable::COLUMN_EXPIRE),
+                'expire' => $builder->fieldCallback(Table\Generated\TokenTable::COLUMN_EXPIRE, self::formatDate(...)),
                 'date' => $builder->fieldDateTime(Table\Generated\TokenTable::COLUMN_DATE),
             ]),
         ];
@@ -93,10 +93,32 @@ class Token extends ViewAbstract
             'name' => Table\Generated\TokenTable::COLUMN_NAME,
             'scopes' => $builder->fieldCsv(Table\Generated\TokenTable::COLUMN_SCOPE),
             'ip' => Table\Generated\TokenTable::COLUMN_IP,
-            'expire' => $builder->fieldDateTime(Table\Generated\TokenTable::COLUMN_EXPIRE),
+            'expire' => $builder->fieldCallback(Table\Generated\TokenTable::COLUMN_EXPIRE, self::formatDate(...)),
             'date' => $builder->fieldDateTime(Table\Generated\TokenTable::COLUMN_DATE),
         ]);
 
         return $builder->build($definition);
+    }
+
+    /**
+     * The consumer sets the expire date of a token through a date input, because of this we return only the date part
+     */
+    private static function formatDate(mixed $value): ?string
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        if ($value instanceof \Stringable || is_string($value)) {
+            $value = (string) $value;
+        } else {
+            return null;
+        }
+
+        if ($value === '' || $value === '0000-00-00 00:00:00') {
+            return null;
+        }
+
+        return (new \DateTimeImmutable($value))->format('Y-m-d');
     }
 }
