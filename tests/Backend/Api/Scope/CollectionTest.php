@@ -54,18 +54,21 @@ class CollectionTest extends DbTestCase
         {
             "kind": "[kind]",
             "id": 62,
+            "status": 1,
             "name": "plan_scope",
             "description": "Plan scope access"
         },
         {
             "kind": "[kind]",
             "id": 61,
+            "status": 1,
             "name": "bar",
             "description": "Bar access"
         },
         {
             "kind": "[kind]",
             "id": 60,
+            "status": 1,
             "name": "foo",
             "description": "Foo access",
             "metadata": {
@@ -75,6 +78,7 @@ class CollectionTest extends DbTestCase
         {
             "kind": "[kind]",
             "id": 5,
+            "status": 1,
             "name": "default",
             "description": ""
         }
@@ -106,6 +110,7 @@ JSON;
         {
             "kind": "[kind]",
             "id": 60,
+            "status": 1,
             "name": "foo",
             "description": "Foo access",
             "metadata": {
@@ -140,18 +145,21 @@ JSON;
         {
             "kind": "[kind]",
             "id": 62,
+            "status": 1,
             "name": "plan_scope",
             "description": "Plan scope access"
         },
         {
             "kind": "[kind]",
             "id": 61,
+            "status": 1,
             "name": "bar",
             "description": "Bar access"
         },
         {
             "kind": "[kind]",
             "id": 60,
+            "status": 1,
             "name": "foo",
             "description": "Foo access",
             "metadata": {
@@ -161,6 +169,7 @@ JSON;
         {
             "kind": "[kind]",
             "id": 5,
+            "status": 1,
             "name": "default",
             "description": ""
         }
