@@ -23,10 +23,7 @@ namespace Fusio\Impl\Service\Agent;
 use Fusio\Engine\Agent\SenderInterface;
 use Fusio\Engine\ConnectorInterface;
 use Fusio\Engine\ContextInterface;
-use Fusio\Engine\Model\Agent;
-use Fusio\Engine\ProcessorInterface;
 use Fusio\Engine\Repository;
-use Fusio\Engine\Request;
 use Fusio\Impl\Service;
 use Fusio\Impl\Table;
 use Fusio\Model\Agent\Input;
@@ -52,8 +49,6 @@ use Symfony\AI\Platform\Message\Message;
 use Symfony\AI\Platform\Message\MessageBag;
 use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
 use Throwable;
-use Twig\Environment;
-use Twig\Loader\ArrayLoader;
 
 /**
  * Sender
@@ -81,7 +76,7 @@ readonly class Sender implements SenderInterface
         private ObjectMapperInterface $objectMapper,
         private Repository\ConnectionInterface $connectionRepository,
         private Service\Plan\Payer $planPayerService,
-        private ProcessorInterface $processor,
+        private IntroductionRenderer $introductionRenderer,
     ) {
     }
 
@@ -128,18 +123,13 @@ readonly class Sender implements SenderInterface
         $this->agentTable->beginTransaction();
 
         try {
-            $introduction = $row->getIntroduction();
+            $arguments = [
+                'agentId' => $agentId,
+                'refId' => $refId,
+                'chatId' => $chatId,
+            ];
 
-            $action = $row->getIntroductionAction();
-            if (!empty($action)) {
-                $arguments = [
-                    'agentId' => $agentId,
-                    'refId' => $refId,
-                    'chatId' => $chatId,
-                ];
-
-                $introduction = $this->renderIntroduction($introduction, $action, $row, $arguments, $input, $context);
-            }
+            $introduction = $this->introductionRenderer->render($row, $arguments, $input, $context);
 
             $messages = new MessageBag();
             $messages->add(Message::forSystem($introduction));
@@ -335,22 +325,5 @@ readonly class Sender implements SenderInterface
         } else {
             return Type::OPENAI;
         }
-    }
-
-    /**
-     * @param array<string, mixed> $arguments
-     */
-    private function renderIntroduction(string $introduction, string $action, Table\Generated\AgentRow $row, array $arguments, Input $input, ContextInterface $context): string
-    {
-        $agent = new Agent($row->getId(), $row->getName(), $row->getDescription());
-        $request = new Request($arguments, $input, new Request\AgentRequestContext($agent));
-
-        $response = $this->processor->execute($action, $request, $context, false);
-        $introductionContext = $this->processor->extract($response);
-
-        $loader = new ArrayLoader(['introduction' => $introduction]);
-        $twig = new Environment($loader, ['autoescape' => false]);
-
-        return $twig->render('introduction', $introductionContext?->getAll() ?? []);
     }
 }

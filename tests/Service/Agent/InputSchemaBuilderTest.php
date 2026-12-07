@@ -22,7 +22,9 @@ namespace Fusio\Impl\Tests\Service\Agent;
 
 use Fusio\Impl\Service\Agent\InputSchemaBuilder;
 use Fusio\Impl\Table\Generated\OperationRow;
+use Fusio\Model\Backend\AgentTaskCreate;
 use Fusio\Model\Backend\ConnectionUpdate;
+use Mcp\Capability\Discovery\SchemaValidator;
 use PHPUnit\Framework\TestCase;
 use PSX\Schema\Exception\GeneratorException;
 use PSX\Schema\SchemaManager;
@@ -50,6 +52,24 @@ class InputSchemaBuilderTest extends TestCase
 
         $this->assertJsonStringEqualsJsonString('{}', json_encode($schema['$defs']['ConnectionConfig']['additionalProperties']));
         $this->assertEquals(['connection_id', 'payload'], $schema['required']);
+    }
+
+    public function testBuildNotStrictDiscriminatedUnion(): void
+    {
+        $operation = new OperationRow();
+        $operation->setHttpPath('/agent/:agent_id/task');
+        $operation->setIncoming('php+class://' . str_replace('\\', '.', AgentTaskCreate::class));
+
+        $schema = (new InputSchemaBuilder(new SchemaManager()))->build($operation, false);
+
+        // every payload must match exactly one variant of the union
+        $validator = new SchemaValidator();
+
+        $data = ['agent_id' => '1', 'payload' => ['item' => ['type' => 'text', 'content' => 'foo']]];
+        $this->assertSame([], $validator->validateAgainstJsonSchema($data, $schema));
+
+        $data = ['agent_id' => '1', 'payload' => ['item' => ['type' => 'object', 'payload' => ['foo' => 'bar']]]];
+        $this->assertSame([], $validator->validateAgainstJsonSchema($data, $schema));
     }
 
     /**
