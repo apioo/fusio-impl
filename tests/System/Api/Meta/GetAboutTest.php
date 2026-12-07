@@ -21,10 +21,9 @@
 namespace Fusio\Impl\Tests\System\Api\Meta;
 
 use Fusio\Impl\Base;
-use Fusio\Impl\Service\TypeSystem\KindBuilder;
+use Fusio\Impl\Table;
 use Fusio\Impl\Tests\DbTestCase;
 use Fusio\Impl\Tests\Normalizer;
-use Fusio\Sdk\SystemAbout;
 
 /**
  * GetAboutTest
@@ -168,5 +167,22 @@ JSON;
         $body = (string) $response->getBody();
 
         $this->assertEquals(404, $response->getStatusCode(), $body);
+    }
+
+    public function testGetWithoutDeleted(): void
+    {
+        $this->connection->executeStatement('UPDATE fusio_category SET status = :status WHERE name = :name', ['status' => Table\Category::STATUS_DELETED, 'name' => 'consumer']);
+        $this->connection->executeStatement('UPDATE fusio_scope SET status = :status WHERE name = :name', ['status' => Table\Scope::STATUS_DELETED, 'name' => 'foo']);
+
+        $response = $this->sendRequest('/system/about', 'GET', [
+            'User-Agent' => 'Fusio TestCase',
+        ]);
+
+        $body = (string) $response->getBody();
+        $data = \json_decode($body);
+
+        $this->assertEquals(200, $response->getStatusCode(), $body);
+        $this->assertEquals(['authorization', 'backend', 'default', 'system'], $data->categories);
+        $this->assertEquals(['bar', 'default', 'plan_scope'], $data->scopes);
     }
 }

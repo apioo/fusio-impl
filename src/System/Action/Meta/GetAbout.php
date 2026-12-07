@@ -75,7 +75,8 @@ readonly class GetAbout implements ActionInterface
     {
         $condition = Condition::withAnd();
         $condition->equals(Table\Generated\CategoryTable::COLUMN_TENANT_ID, $context->getTenantId());
-        
+        $condition->equals(Table\Generated\CategoryTable::COLUMN_STATUS, Table\Category::STATUS_ACTIVE);
+
         $categories = $this->categoryTable->findAll($condition, 0, 1024, Table\Generated\CategoryColumn::NAME, OrderBy::ASC);
 
         $result = [];
@@ -99,7 +100,8 @@ readonly class GetAbout implements ActionInterface
         $condition = Condition::withAnd();
         $condition->equals(Table\Generated\ScopeTable::COLUMN_TENANT_ID, $context->getTenantId());
         $condition->equals(Table\Generated\ScopeTable::COLUMN_CATEGORY_ID, $defaultCategory->getId());
-        
+        $condition->equals(Table\Generated\ScopeTable::COLUMN_STATUS, Table\Scope::STATUS_ACTIVE);
+
         $scopes = $this->scopeTable->findAll($condition, 0, 1024, Table\Generated\ScopeColumn::NAME, OrderBy::ASC);
 
         $result = [];
