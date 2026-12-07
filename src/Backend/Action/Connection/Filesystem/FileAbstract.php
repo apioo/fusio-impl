@@ -76,7 +76,7 @@ readonly abstract class FileAbstract implements ActionInterface
 
     protected function getObjectId(FileAttributes $object): string
     {
-        return Uuid::uuid3('f3cc3100-3111-4ff2-9554-6511ccdc0490', $object->path())->toString();
+        return Uuid::uuid3('8a7f57d1-c7c7-4d96-8662-6da352b2db0b', $object->path())->toString();
     }
 
     protected function getDateTimeFromTimeStamp(int $timeStamp): LocalDateTime
@@ -98,7 +98,7 @@ readonly abstract class FileAbstract implements ActionInterface
             }
         }
 
-        throw new StatusCode\NotFoundException('Provided in invalid id');
+        throw new StatusCode\NotFoundException('Provided an invalid id');
     }
 
     /**
