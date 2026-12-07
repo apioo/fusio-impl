@@ -62,6 +62,7 @@ readonly class OutputSchemaBuilder
         $config->put('resolve_parent_properties', true);
         $config->put('discriminated_value_as_enum', true);
         $config->put('type_nullable', true);
+        $config->put('nullable_by_default', true);
 
         $result = new JsonSchema($config)->toArray($schema->getDefinitions(), $schema->getRoot());
 

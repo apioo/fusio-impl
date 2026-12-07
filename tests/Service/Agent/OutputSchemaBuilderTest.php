@@ -22,6 +22,7 @@ namespace Fusio\Impl\Tests\Service\Agent;
 
 use Fusio\Impl\Service\Agent\OutputSchemaBuilder;
 use Fusio\Impl\Table\Generated\OperationRow;
+use Fusio\Model\Backend\DatabaseTable;
 use Fusio\Model\Common\FormContainer;
 use Mcp\Capability\Discovery\SchemaValidator;
 use PHPUnit\Framework\TestCase;
@@ -48,6 +49,18 @@ class OutputSchemaBuilderTest extends TestCase
         ]}');
 
         // every element must match exactly one sub type of the union
+        $this->assertSame([], (new SchemaValidator())->validateAgainstJsonSchema($data, $schema));
+    }
+
+    public function testBuildPropertyAcceptsNull(): void
+    {
+        $schema = $this->build(DatabaseTable::class);
+
+        $data = json_decode('{"name":"app_news","columns":[
+            {"name":"id","type":"integer","length":null,"notNull":true,"autoIncrement":true,"precision":10,"scale":0,"unsigned":false,"fixed":false,"default":null,"comment":null}
+        ],"primaryKey":"id","indexes":[],"foreignKeys":[]}');
+
+        // a property which is not explicit marked as not nullable accepts null
         $this->assertSame([], (new SchemaValidator())->validateAgainstJsonSchema($data, $schema));
     }
 
