@@ -637,16 +637,19 @@
   "scope": [
     {
       "kind": "[base_kind]/Backend_Scope",
+      "status": 1,
       "name": "plan_scope",
       "description": "Plan scope access"
     },
     {
       "kind": "[base_kind]/Backend_Scope",
+      "status": 1,
       "name": "bar",
       "description": "Bar access"
     },
     {
       "kind": "[base_kind]/Backend_Scope",
+      "status": 1,
       "name": "foo",
       "description": "Foo access",
       "metadata": {
@@ -655,6 +658,7 @@
     },
     {
       "kind": "[base_kind]/Backend_Scope",
+      "status": 1,
       "name": "default",
       "description": ""
     }
