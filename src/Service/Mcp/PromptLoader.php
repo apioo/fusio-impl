@@ -28,6 +28,7 @@ use Mcp\Schema\PromptArgument;
 use Mcp\Schema\Request\GetPromptRequest;
 use Mcp\Server\Session\Session;
 use PSX\Sql\Condition;
+use PSX\Sql\OrderBy;
 
 /**
  * PromptLoader
@@ -46,8 +47,9 @@ readonly class PromptLoader
     {
         $condition = Condition::withAnd();
         $condition->equals(Table\Agent::COLUMN_TENANT_ID, $this->frameworkConfig->getTenantId());
+        $condition->equals(Table\Agent::COLUMN_STATUS, Table\Agent::STATUS_ACTIVE);
 
-        $result = $this->agentTable->findAll($condition);
+        $result = $this->agentTable->findAll($condition, 0, 1024, Table\Generated\AgentColumn::NAME, OrderBy::ASC);
         foreach ($result as $row) {
             $arguments = [];
             $arguments[] = new PromptArgument('message', 'The message', true);
