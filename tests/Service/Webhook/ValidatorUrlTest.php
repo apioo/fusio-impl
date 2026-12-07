@@ -16,6 +16,9 @@ class ValidatorUrlTest extends TestCase
         $this->assertUrl($url);
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function blockedProvider(): array
     {
         return [
@@ -36,6 +39,9 @@ class ValidatorUrlTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function allowedProvider(): array
     {
         return [
