@@ -55,6 +55,10 @@ class Get extends FileDirectoryGet implements ExcludedInterface
             'connection' => $request->get('connection_id'),
         ]);
 
+        if ($this->getConnection($configuration) === null) {
+            throw new StatusCode\BadRequestException('Provided an invalid connection');
+        }
+
         return parent::handle($request, $configuration, $context);
     }
 }

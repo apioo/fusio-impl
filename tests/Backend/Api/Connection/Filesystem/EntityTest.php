@@ -64,6 +64,21 @@ class EntityTest extends DbTestCase
         $this->assertStringStartsWith('Provided id does not exist', $data->message);
     }
 
+    public function testGetInvalidConnection(): void
+    {
+        $response = $this->sendRequest('/backend/connection/FusioHttpClient/filesystem/bd7dfa50-677d-3a48-92fa-0cee40732ff3', 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ]);
+
+        $body = (string) $response->getBody();
+        $data = \json_decode($body);
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+        $this->assertFalse($data->success);
+        $this->assertStringStartsWith('Provided an invalid connection', $data->message);
+    }
+
     public function testPost(): void
     {
         $response = $this->sendRequest('/backend/connection/LocalFilesystem/filesystem/bd7dfa50-677d-3a48-92fa-0cee40732ff3', 'POST', [

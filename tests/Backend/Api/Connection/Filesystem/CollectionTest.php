@@ -99,6 +99,21 @@ JSON;
         $this->assertJsonStringEqualsJsonString($expect, $body, $body);
     }
 
+    public function testGetInvalidConnection(): void
+    {
+        $response = $this->sendRequest('/backend/connection/FusioHttpClient/filesystem', 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ]);
+
+        $body = (string) $response->getBody();
+        $data = \json_decode($body);
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+        $this->assertFalse($data->success);
+        $this->assertStringStartsWith('Provided an invalid connection', $data->message);
+    }
+
     public function testPost(): void
     {
         $this->markTestSkipped('File upload is difficult to test');
