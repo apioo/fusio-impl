@@ -61,6 +61,7 @@ readonly class PromptLoader
         private Table\Schema $schemaTable,
         private Table\Operation $operationTable,
         private IntroductionRenderer $introductionRenderer,
+        private PromptInstruction $promptInstruction,
         private TokenValidator $tokenValidator,
         private ContextFactory $contextFactory,
         private FrameworkConfig $frameworkConfig,
@@ -138,7 +139,7 @@ readonly class PromptLoader
 
         $introduction = $this->introductionRenderer->render($row, $arguments, $input, $context);
 
-        return $introduction . (PromptInstruction::build($row) ?? '');
+        return $introduction . ($this->promptInstruction->build($row) ?? '');
     }
 
     /**

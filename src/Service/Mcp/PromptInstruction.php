@@ -31,9 +31,9 @@ use Fusio\Impl\Table;
  * @license http://www.apache.org/licenses/LICENSE-2.0
  * @link    https://www.fusio-project.org
  */
-class PromptInstruction
+readonly class PromptInstruction
 {
-    public static function build(Table\Generated\AgentRow $row): ?string
+    public function build(Table\Generated\AgentRow $row): ?string
     {
         if (empty($row->getAction())) {
             // the agent has no action, this means there is no result which needs to be applied
@@ -43,30 +43,30 @@ class PromptInstruction
         $agentId = (string) $row->getId();
 
         return match ($row->getType()) {
-            Table\Agent::TYPE_ACTION => self::buildText($agentId, 'The task creates a new action of the class `Fusio.Adapter.Worker.Action.WorkerPHPLocal` or, if an action with this name already exists, replaces only its code.'),
-            Table\Agent::TYPE_SCHEMA => self::buildObject($agentId, 'The task converts the JSON object into a TypeSchema and creates the schema or, if a schema with this name already exists, updates it.', false),
-            Table\Agent::TYPE_DATABASE => self::buildObject($agentId, 'The task creates all tables in the order of their foreign keys.', true),
-            Table\Agent::TYPE_SEED => self::buildObject($agentId, 'The task inserts all rows, the rows of a table are inserted in a single transaction.', true),
-            Table\Agent::TYPE_ARCHITECT => self::buildObject($agentId, 'The task executes the complete blueprint: it creates the tables, schemas, actions and operations. To generate them the task calls the Database, Schema and Action agents on the Fusio backend, this requires a configured agent connection and may take a few minutes.', true),
-            default => self::buildObject($agentId, 'The task passes the JSON object to the action of the agent.', true),
+            Table\Agent::TYPE_ACTION => $this->buildText($agentId, 'The task creates a new action of the class `Fusio.Adapter.Worker.Action.WorkerPHPLocal` or, if an action with this name already exists, replaces only its code.'),
+            Table\Agent::TYPE_SCHEMA => $this->buildObject($agentId, 'The task converts the JSON object into a TypeSchema and creates the schema or, if a schema with this name already exists, updates it.', false),
+            Table\Agent::TYPE_DATABASE => $this->buildObject($agentId, 'The task creates all tables in the order of their foreign keys.', true),
+            Table\Agent::TYPE_SEED => $this->buildObject($agentId, 'The task inserts all rows, the rows of a table are inserted in a single transaction.', true),
+            Table\Agent::TYPE_ARCHITECT => $this->buildObject($agentId, 'The task executes the complete blueprint: it creates the tables, schemas, actions and operations. To generate them the task calls the Database, Schema and Action agents on the Fusio backend, this requires a configured agent connection and may take a few minutes.', true),
+            default => $this->buildObject($agentId, 'The task passes the JSON object to the action of the agent.', true),
         };
     }
 
-    private static function buildText(string $agentId, string $description): string
+    private function buildText(string $agentId, string $description): string
     {
         $payload = '{"item": {"type": "text", "content": "[your complete output, starting with the first line of the output format]"}}';
 
-        return self::buildSection($agentId, $payload, $description, false);
+        return $this->buildSection($agentId, $payload, $description, false);
     }
 
-    private static function buildObject(string $agentId, string $description, bool $connection): string
+    private function buildObject(string $agentId, string $description, bool $connection): string
     {
         $payload = '{"item": {"type": "object", "payload": [the generated JSON object]}}';
 
-        return self::buildSection($agentId, $payload, $description, $connection);
+        return $this->buildSection($agentId, $payload, $description, $connection);
     }
 
-    private static function buildSection(string $agentId, string $payload, string $description, bool $connection): string
+    private function buildSection(string $agentId, string $payload, string $description, bool $connection): string
     {
         $section = "\n\n";
         $section .= '# MCP EXECUTION' . "\n\n";
