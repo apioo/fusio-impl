@@ -52,7 +52,7 @@ readonly class Mcp
     public function __construct(
         private Config $configService,
         private Mcp\ToolLoader $toolLoader,
-        private Mcp\PromptLoader $promptLoader,
+        private Mcp\ServerInstruction $serverInstruction,
         private Mcp\ReferenceHandler $referenceHandler,
         private Table\McpSession $sessionTable,
         private FrameworkConfig $frameworkConfig,
@@ -69,7 +69,6 @@ readonly class Mcp
 
         $registry = new Registry($this->eventDispatcher, $this->logger);
 
-        $this->promptLoader->load($registry);
         $this->toolLoader->load($registry);
 
         $sessionStore = new SessionStore($this->sessionTable, $this->frameworkConfig);
@@ -82,13 +81,13 @@ readonly class Mcp
             resourcesSubscribe: false,
             resourcesListChanged: true,
             prompts: $registry->hasPrompts(),
-            promptsListChanged: true,
+            promptsListChanged: $registry->hasPrompts(),
             logging: true,
             completions: true,
         );
 
         $serverInfo = new Implementation(trim($title), Base::getVersion(), $description);
-        $configuration = new Configuration($serverInfo, $capabilities, self::PAGINATION_LIMIT);
+        $configuration = new Configuration($serverInfo, $capabilities, self::PAGINATION_LIMIT, $this->serverInstruction->build());
 
         /**
          * @var array<int, RequestHandlerInterface<mixed>> $requestHandlers

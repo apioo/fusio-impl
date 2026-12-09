@@ -97,6 +97,7 @@ class DataSyncronizer
                     'description' => $agent['description'],
                     'introduction' => $agent['introduction'],
                     'introduction_action' => $agent['introduction_action'],
+                    'tools' => $agent['tools'],
                     'action' => $agent['action'],
                 ]);
             }

@@ -70,7 +70,7 @@ class CollectionTest extends DbTestCase
             "public": false,
             "type": 5,
             "name": "Fusio-Seed",
-            "description": "Populates tables with context-aware data. Generates realistic test records or accurate factual data for production.",
+            "description": "Inserts data into existing database tables, either realistic test records or accurate factual data for production.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Seed",
             "insertDate": "[datetime]"
         },
@@ -81,7 +81,7 @@ class CollectionTest extends DbTestCase
             "public": false,
             "type": 4,
             "name": "Fusio-Database",
-            "description": "Designs database table structures including columns, types, and constraints.",
+            "description": "Creates database tables including columns, indexes and foreign keys on a SQL connection.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Database",
             "insertDate": "[datetime]"
         },
@@ -92,7 +92,7 @@ class CollectionTest extends DbTestCase
             "public": false,
             "type": 3,
             "name": "Fusio-Schema",
-            "description": "Designs JSON schemas to define and validate request\/response data structures.",
+            "description": "Creates or changes a schema which describes and validates the request or response body of an operation.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Schema",
             "insertDate": "[datetime]"
         },
@@ -103,7 +103,7 @@ class CollectionTest extends DbTestCase
             "public": false,
             "type": 2,
             "name": "Fusio-Action",
-            "description": "Develops custom business logic and backend code for your API operations.",
+            "description": "Writes or changes the PHP business logic (action) of an operation, e.g. database queries, calls to external APIs or data transformations.",
             "insertDate": "[datetime]"
         },
         {
@@ -113,7 +113,7 @@ class CollectionTest extends DbTestCase
             "public": false,
             "type": 1,
             "name": "Fusio-Architect",
-            "description": "Builds complete API operations by coordinating schemas, database tables, and business logic.",
+            "description": "Designs and builds a complete API from a requirement, plans the operations and creates the database tables, schemas, actions and operations. Use it for a feature which needs more than a single action or schema.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Blueprint",
             "insertDate": "[datetime]"
         },
@@ -124,7 +124,7 @@ class CollectionTest extends DbTestCase
             "public": false,
             "type": 0,
             "name": "Fusio-General",
-            "description": "Provides real-time instance insights and debugging. Explores your setup to analyze operations, tables, and logs.",
+            "description": "Answers questions about this instance and helps to debug it, inspects operations, actions, schemas, connections, database tables and logs. Read-only, it does not create or change anything.",
             "insertDate": "[datetime]"
         }
     ]
@@ -208,7 +208,7 @@ JSON;
             "public": false,
             "type": 5,
             "name": "Fusio-Seed",
-            "description": "Populates tables with context-aware data. Generates realistic test records or accurate factual data for production.",
+            "description": "Inserts data into existing database tables, either realistic test records or accurate factual data for production.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Seed",
             "insertDate": "[datetime]"
         },
@@ -219,7 +219,7 @@ JSON;
             "public": false,
             "type": 4,
             "name": "Fusio-Database",
-            "description": "Designs database table structures including columns, types, and constraints.",
+            "description": "Creates database tables including columns, indexes and foreign keys on a SQL connection.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Database",
             "insertDate": "[datetime]"
         },
@@ -230,7 +230,7 @@ JSON;
             "public": false,
             "type": 3,
             "name": "Fusio-Schema",
-            "description": "Designs JSON schemas to define and validate request\/response data structures.",
+            "description": "Creates or changes a schema which describes and validates the request or response body of an operation.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Schema",
             "insertDate": "[datetime]"
         },
@@ -241,7 +241,7 @@ JSON;
             "public": false,
             "type": 2,
             "name": "Fusio-Action",
-            "description": "Develops custom business logic and backend code for your API operations.",
+            "description": "Writes or changes the PHP business logic (action) of an operation, e.g. database queries, calls to external APIs or data transformations.",
             "insertDate": "[datetime]"
         },
         {
@@ -251,7 +251,7 @@ JSON;
             "public": false,
             "type": 1,
             "name": "Fusio-Architect",
-            "description": "Builds complete API operations by coordinating schemas, database tables, and business logic.",
+            "description": "Designs and builds a complete API from a requirement, plans the operations and creates the database tables, schemas, actions and operations. Use it for a feature which needs more than a single action or schema.",
             "outgoing": "php+class:\/\/Fusio.Model.Agent.Blueprint",
             "insertDate": "[datetime]"
         },
@@ -262,7 +262,7 @@ JSON;
             "public": false,
             "type": 0,
             "name": "Fusio-General",
-            "description": "Provides real-time instance insights and debugging. Explores your setup to analyze operations, tables, and logs.",
+            "description": "Answers questions about this instance and helps to debug it, inspects operations, actions, schemas, connections, database tables and logs. Read-only, it does not create or change anything.",
             "insertDate": "[datetime]"
         }
     ]

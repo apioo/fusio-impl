@@ -120,6 +120,10 @@ class ToolsTest extends DbTestCase
             "description": "Returns a paginated list of agents"
         },
         {
+            "name": "backend_agent_getIntroduction",
+            "description": "Returns an introduction text for a specific agent"
+        },
+        {
             "name": "backend_agent_getTools",
             "description": "Returns available tools for an agent"
         },

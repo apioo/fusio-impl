@@ -136,7 +136,7 @@ class NewInstallation
         $bag->addPage('Authorization', 'authorization', self::readPage('authorization.html'), tenantId: $tenantId);
         $bag->addPage('Support', 'support', self::readPage('support.html'), tenantId: $tenantId);
         $bag->addPage('SDK', 'sdk', self::readPage('sdk.html'), tenantId: $tenantId);
-        $bag->addAgent('default', null, Table\Agent::TYPE_GENERAL, false, 'Fusio-General', 'Provides real-time instance insights and debugging. Explores your setup to analyze operations, tables, and logs.', self::readAgent('general.md'), null, [
+        $bag->addAgent('default', null, Table\Agent::TYPE_GENERAL, false, 'Fusio-General', 'Answers questions about this instance and helps to debug it, inspects operations, actions, schemas, connections, database tables and logs. Read-only, it does not create or change anything.', self::readAgent('general.md'), null, [
             'backend_operation_getAll',
             'backend_operation_get',
             'backend_action_getAll',
@@ -144,7 +144,6 @@ class NewInstallation
             'backend_action_getClasses',
             'backend_action_getForm',
             'backend_action_execute',
-            'backend_action_get',
             'backend_schema_getAll',
             'backend_schema_get',
             'backend_connection_getAll',
@@ -163,13 +162,13 @@ class NewInstallation
             'backend_cronjob_get',
             'backend_trigger_getAll',
             'backend_trigger_get',
-            'backend_log_getAll',
-            'backend_log_get',
-            'backend_log_getAllErrors',
-            'backend_log_getError',
+            'backend_log_request_getAll',
+            'backend_log_request_get',
+            'backend_log_error_getAll',
+            'backend_log_error_get',
         ], null, tenantId: $tenantId);
-        $bag->addAgent('default', null, Table\Agent::TYPE_ARCHITECT, false, 'Fusio-Architect', 'Builds complete API operations by coordinating schemas, database tables, and business logic.', self::readAgent('architect.md'), Introduction\Architect::class, [], Model\Agent\Blueprint::class, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Architect::class);
-        $bag->addAgent('default', null, Table\Agent::TYPE_ACTION, false, 'Fusio-Action', 'Develops custom business logic and backend code for your API operations.', self::readAgent('action.md'), Introduction\Action::class, [
+        $bag->addAgent('default', null, Table\Agent::TYPE_ARCHITECT, false, 'Fusio-Architect', 'Designs and builds a complete API from a requirement, plans the operations and creates the database tables, schemas, actions and operations. Use it for a feature which needs more than a single action or schema.', self::readAgent('architect.md'), Introduction\Architect::class, [], Model\Agent\Blueprint::class, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Architect::class);
+        $bag->addAgent('default', null, Table\Agent::TYPE_ACTION, false, 'Fusio-Action', 'Writes or changes the PHP business logic (action) of an operation, e.g. database queries, calls to external APIs or data transformations.', self::readAgent('action.md'), Introduction\Action::class, [
             'backend_connection_getAll',
             'backend_connection_get',
             'backend_connection_database_getTables',
@@ -179,13 +178,13 @@ class NewInstallation
             'backend_connection_http_execute',
             'backend_connection_sdk_get',
         ], null, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Action::class);
-        $bag->addAgent('default', null, Table\Agent::TYPE_SCHEMA, false, 'Fusio-Schema', 'Designs JSON schemas to define and validate request/response data structures.', self::readAgent('schema.md'), Introduction\Schema::class, [
+        $bag->addAgent('default', null, Table\Agent::TYPE_SCHEMA, false, 'Fusio-Schema', 'Creates or changes a schema which describes and validates the request or response body of an operation.', self::readAgent('schema.md'), Introduction\Schema::class, [
         ], Model\Agent\Schema::class, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Schema::class);
-        $bag->addAgent('default', null, Table\Agent::TYPE_DATABASE, false, 'Fusio-Database', 'Designs database table structures including columns, types, and constraints.', self::readAgent('database.md'), Introduction\Connection::class, [
+        $bag->addAgent('default', null, Table\Agent::TYPE_DATABASE, false, 'Fusio-Database', 'Creates database tables including columns, indexes and foreign keys on a SQL connection.', self::readAgent('database.md'), Introduction\Connection::class, [
             'backend_connection_database_getTables',
             'backend_connection_database_getTable',
         ], Model\Agent\Database::class, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Database::class);
-        $bag->addAgent('default', null, Table\Agent::TYPE_SEED, false, 'Fusio-Seed', 'Populates tables with context-aware data. Generates realistic test records or accurate factual data for production.', self::readAgent('seed.md'), Introduction\Connection::class, [
+        $bag->addAgent('default', null, Table\Agent::TYPE_SEED, false, 'Fusio-Seed', 'Inserts data into existing database tables, either realistic test records or accurate factual data for production.', self::readAgent('seed.md'), Introduction\Connection::class, [
             'backend_connection_getAll',
             'backend_connection_database_getTables',
             'backend_connection_database_getTable',
@@ -388,6 +387,16 @@ class NewInstallation
                     throws: [999 => Model\Common\Message::class],
                     eventName: 'fusio.agent.delete',
                     description: 'Deletes an existing agent',
+                ),
+                'agent.getIntroduction' => new Operation(
+                    action: Backend\Action\Agent\GetIntroduction::class,
+                    httpMethod: 'GET',
+                    httpPath: '/agent/:agent_id/introduction',
+                    httpCode: 200,
+                    outgoing: ContentType::TEXT,
+                    parameters: ['ref_id' => PropertyTypeFactory::getInteger()],
+                    throws: [999 => Model\Common\Message::class],
+                    description: 'Returns an introduction text for a specific agent',
                 ),
                 'agent.getTools' => new Operation(
                     action: Backend\Action\Agent\GetTools::class,
