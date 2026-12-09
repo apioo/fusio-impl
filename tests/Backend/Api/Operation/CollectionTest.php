@@ -23,6 +23,7 @@ namespace Fusio\Impl\Tests\Backend\Api\Operation;
 use Fusio\Impl\Tests\Assert;
 use Fusio\Impl\Tests\Authorization;
 use Fusio\Impl\Tests\DbTestCase;
+use Fusio\Impl\Tests\Fixture;
 use Fusio\Impl\Tests\Normalizer;
 use PSX\Api\OperationInterface;
 use PSX\Json\Parser;
@@ -46,7 +47,7 @@ class CollectionTest extends DbTestCase
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "totalResults": 15,
@@ -55,7 +56,7 @@ class CollectionTest extends DbTestCase
     "entry": [
         {
             "kind": "[kind]",
-            "id": 298,
+            "id": {$this->getOperationId('mime.xml')},
             "status": 1,
             "active": true,
             "public": false,
@@ -68,7 +69,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 297,
+            "id": {$this->getOperationId('mime.text')},
             "status": 1,
             "active": true,
             "public": false,
@@ -81,7 +82,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 296,
+            "id": {$this->getOperationId('mime.multipart')},
             "status": 1,
             "active": true,
             "public": false,
@@ -94,7 +95,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 295,
+            "id": {$this->getOperationId('mime.json')},
             "status": 1,
             "active": true,
             "public": false,
@@ -107,7 +108,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 294,
+            "id": {$this->getOperationId('mime.form')},
             "status": 1,
             "active": true,
             "public": false,
@@ -120,7 +121,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 293,
+            "id": {$this->getOperationId('mime.binary')},
             "status": 1,
             "active": true,
             "public": false,
@@ -133,7 +134,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 292,
+            "id": {$this->getOperationId('inspect.delete')},
             "status": 1,
             "active": true,
             "public": false,
@@ -146,7 +147,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 291,
+            "id": {$this->getOperationId('inspect.patch')},
             "status": 1,
             "active": true,
             "public": false,
@@ -159,7 +160,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 290,
+            "id": {$this->getOperationId('inspect.put')},
             "status": 1,
             "active": true,
             "public": false,
@@ -172,7 +173,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 289,
+            "id": {$this->getOperationId('inspect.post')},
             "status": 1,
             "active": true,
             "public": false,
@@ -185,7 +186,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 288,
+            "id": {$this->getOperationId('inspect.get')},
             "status": 1,
             "active": true,
             "public": false,
@@ -198,7 +199,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 287,
+            "id": {$this->getOperationId('test.createBar')},
             "status": 1,
             "active": true,
             "public": false,
@@ -211,7 +212,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 286,
+            "id": {$this->getOperationId('test.createFoo')},
             "status": 1,
             "active": true,
             "public": false,
@@ -224,7 +225,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 285,
+            "id": {$this->getOperationId('test.listFoo')},
             "status": 1,
             "active": true,
             "public": true,
@@ -237,7 +238,7 @@ class CollectionTest extends DbTestCase
         },
         {
             "kind": "[kind]",
-            "id": 1,
+            "id": {$this->getOperationId('meta.getAbout')},
             "status": 1,
             "active": true,
             "public": true,
@@ -266,7 +267,7 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "totalResults": 5,
@@ -275,7 +276,7 @@ JSON;
     "entry": [
         {
             "kind": "[kind]",
-            "id": 292,
+            "id": {$this->getOperationId('inspect.delete')},
             "status": 1,
             "active": true,
             "public": false,
@@ -288,7 +289,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 291,
+            "id": {$this->getOperationId('inspect.patch')},
             "status": 1,
             "active": true,
             "public": false,
@@ -301,7 +302,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 290,
+            "id": {$this->getOperationId('inspect.put')},
             "status": 1,
             "active": true,
             "public": false,
@@ -314,7 +315,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 289,
+            "id": {$this->getOperationId('inspect.post')},
             "status": 1,
             "active": true,
             "public": false,
@@ -327,7 +328,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 288,
+            "id": {$this->getOperationId('inspect.get')},
             "status": 1,
             "active": true,
             "public": false,
@@ -356,7 +357,7 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "totalResults": 1,
@@ -365,7 +366,7 @@ JSON;
     "entry": [
         {
             "kind": "[kind]",
-            "id": 285,
+            "id": {$this->getOperationId('test.listFoo')},
             "status": 1,
             "active": true,
             "public": true,
@@ -394,7 +395,7 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "totalResults": 15,
@@ -403,7 +404,7 @@ JSON;
     "entry": [
         {
             "kind": "[kind]",
-            "id": 298,
+            "id": {$this->getOperationId('mime.xml')},
             "status": 1,
             "active": true,
             "public": false,
@@ -416,7 +417,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 297,
+            "id": {$this->getOperationId('mime.text')},
             "status": 1,
             "active": true,
             "public": false,
@@ -429,7 +430,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 296,
+            "id": {$this->getOperationId('mime.multipart')},
             "status": 1,
             "active": true,
             "public": false,
@@ -442,7 +443,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 295,
+            "id": {$this->getOperationId('mime.json')},
             "status": 1,
             "active": true,
             "public": false,
@@ -455,7 +456,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 294,
+            "id": {$this->getOperationId('mime.form')},
             "status": 1,
             "active": true,
             "public": false,
@@ -468,7 +469,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 293,
+            "id": {$this->getOperationId('mime.binary')},
             "status": 1,
             "active": true,
             "public": false,
@@ -481,7 +482,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 292,
+            "id": {$this->getOperationId('inspect.delete')},
             "status": 1,
             "active": true,
             "public": false,
@@ -494,7 +495,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 291,
+            "id": {$this->getOperationId('inspect.patch')},
             "status": 1,
             "active": true,
             "public": false,
@@ -507,7 +508,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 290,
+            "id": {$this->getOperationId('inspect.put')},
             "status": 1,
             "active": true,
             "public": false,
@@ -520,7 +521,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 289,
+            "id": {$this->getOperationId('inspect.post')},
             "status": 1,
             "active": true,
             "public": false,
@@ -533,7 +534,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 288,
+            "id": {$this->getOperationId('inspect.get')},
             "status": 1,
             "active": true,
             "public": false,
@@ -546,7 +547,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 287,
+            "id": {$this->getOperationId('test.createBar')},
             "status": 1,
             "active": true,
             "public": false,
@@ -559,7 +560,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 286,
+            "id": {$this->getOperationId('test.createFoo')},
             "status": 1,
             "active": true,
             "public": false,
@@ -572,7 +573,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 285,
+            "id": {$this->getOperationId('test.listFoo')},
             "status": 1,
             "active": true,
             "public": true,
@@ -585,7 +586,7 @@ JSON;
         },
         {
             "kind": "[kind]",
-            "id": 1,
+            "id": {$this->getOperationId('meta.getAbout')},
             "status": 1,
             "active": true,
             "public": true,
@@ -640,12 +641,12 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Operation successfully created",
-    "id": "299"
+    "id": "{$this->getOperationId('test.bar')}"
 }
 JSON;
 
@@ -695,7 +696,7 @@ JSON;
         $this->assertEquals(201, $response->getStatusCode(), $body);
         $this->assertSame(true, $data->success);
         $this->assertSame('Operation successfully created', $data->message);
-        $this->assertContains($data->id, ['299', '300']); // postgres does not reset the auto increment so we need to check both
+        $this->assertSame((string) $this->getOperationId('test.bar'), $data->id);
 
         // check database
         Assert::assertOperation($this->connection, OperationInterface::STABILITY_EXPERIMENTAL, 'test.bar', 'GET', '/foo/bar', 200, ['foo', 'baz'], $metadata);
@@ -1288,5 +1289,10 @@ JSON;
         $body = (string) $response->getBody();
 
         $this->assertEquals(404, $response->getStatusCode(), $body);
+    }
+
+    private function getOperationId(string $name): int
+    {
+        return Fixture::getReference('fusio_operation', $name)->resolve($this->connection);
     }
 }

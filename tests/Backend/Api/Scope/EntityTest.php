@@ -57,93 +57,93 @@ class EntityTest extends DbTestCase
         $expect = <<<JSON
 {
     "kind": "[kind]",
-    "id": 61,
+    "id": {$this->id},
     "status": 1,
     "name": "bar",
     "description": "Bar access",
     "operations": [
         {
-            "id": 291,
-            "scopeId": 61,
-            "operationId": 298,
+            "id": {$this->getScopeOperationId('mime.xml')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.xml')},
             "allow": true
         },
         {
-            "id": 290,
-            "scopeId": 61,
-            "operationId": 297,
+            "id": {$this->getScopeOperationId('mime.text')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.text')},
             "allow": true
         },
         {
-            "id": 289,
-            "scopeId": 61,
-            "operationId": 296,
+            "id": {$this->getScopeOperationId('mime.multipart')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.multipart')},
             "allow": true
         },
         {
-            "id": 288,
-            "scopeId": 61,
-            "operationId": 295,
+            "id": {$this->getScopeOperationId('mime.json')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.json')},
             "allow": true
         },
         {
-            "id": 287,
-            "scopeId": 61,
-            "operationId": 294,
+            "id": {$this->getScopeOperationId('mime.form')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.form')},
             "allow": true
         },
         {
-            "id": 286,
-            "scopeId": 61,
-            "operationId": 293,
+            "id": {$this->getScopeOperationId('mime.binary')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.binary')},
             "allow": true
         },
         {
-            "id": 285,
-            "scopeId": 61,
-            "operationId": 292,
+            "id": {$this->getScopeOperationId('inspect.delete')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.delete')},
             "allow": true
         },
         {
-            "id": 284,
-            "scopeId": 61,
-            "operationId": 291,
+            "id": {$this->getScopeOperationId('inspect.patch')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.patch')},
             "allow": true
         },
         {
-            "id": 283,
-            "scopeId": 61,
-            "operationId": 290,
+            "id": {$this->getScopeOperationId('inspect.put')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.put')},
             "allow": true
         },
         {
-            "id": 282,
-            "scopeId": 61,
-            "operationId": 289,
+            "id": {$this->getScopeOperationId('inspect.post')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.post')},
             "allow": true
         },
         {
-            "id": 280,
-            "scopeId": 61,
-            "operationId": 288,
+            "id": {$this->getScopeOperationId('inspect.get')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.get')},
             "allow": true
         },
         {
-            "id": 278,
-            "scopeId": 61,
-            "operationId": 287,
+            "id": {$this->getScopeOperationId('test.createBar')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('test.createBar')},
             "allow": true
         },
         {
-            "id": 277,
-            "scopeId": 61,
-            "operationId": 286,
+            "id": {$this->getScopeOperationId('test.createFoo')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('test.createFoo')},
             "allow": true
         },
         {
-            "id": 276,
-            "scopeId": 61,
-            "operationId": 285,
+            "id": {$this->getScopeOperationId('test.listFoo')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('test.listFoo')},
             "allow": true
         }
     ]
@@ -167,93 +167,93 @@ JSON;
         $expect = <<<JSON
 {
     "kind": "[kind]",
-    "id": 61,
+    "id": {$this->id},
     "status": 1,
     "name": "bar",
     "description": "Bar access",
     "operations": [
         {
-            "id": 291,
-            "scopeId": 61,
-            "operationId": 298,
+            "id": {$this->getScopeOperationId('mime.xml')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.xml')},
             "allow": true
         },
         {
-            "id": 290,
-            "scopeId": 61,
-            "operationId": 297,
+            "id": {$this->getScopeOperationId('mime.text')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.text')},
             "allow": true
         },
         {
-            "id": 289,
-            "scopeId": 61,
-            "operationId": 296,
+            "id": {$this->getScopeOperationId('mime.multipart')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.multipart')},
             "allow": true
         },
         {
-            "id": 288,
-            "scopeId": 61,
-            "operationId": 295,
+            "id": {$this->getScopeOperationId('mime.json')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.json')},
             "allow": true
         },
         {
-            "id": 287,
-            "scopeId": 61,
-            "operationId": 294,
+            "id": {$this->getScopeOperationId('mime.form')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.form')},
             "allow": true
         },
         {
-            "id": 286,
-            "scopeId": 61,
-            "operationId": 293,
+            "id": {$this->getScopeOperationId('mime.binary')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('mime.binary')},
             "allow": true
         },
         {
-            "id": 285,
-            "scopeId": 61,
-            "operationId": 292,
+            "id": {$this->getScopeOperationId('inspect.delete')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.delete')},
             "allow": true
         },
         {
-            "id": 284,
-            "scopeId": 61,
-            "operationId": 291,
+            "id": {$this->getScopeOperationId('inspect.patch')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.patch')},
             "allow": true
         },
         {
-            "id": 283,
-            "scopeId": 61,
-            "operationId": 290,
+            "id": {$this->getScopeOperationId('inspect.put')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.put')},
             "allow": true
         },
         {
-            "id": 282,
-            "scopeId": 61,
-            "operationId": 289,
+            "id": {$this->getScopeOperationId('inspect.post')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.post')},
             "allow": true
         },
         {
-            "id": 280,
-            "scopeId": 61,
-            "operationId": 288,
+            "id": {$this->getScopeOperationId('inspect.get')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('inspect.get')},
             "allow": true
         },
         {
-            "id": 278,
-            "scopeId": 61,
-            "operationId": 287,
+            "id": {$this->getScopeOperationId('test.createBar')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('test.createBar')},
             "allow": true
         },
         {
-            "id": 277,
-            "scopeId": 61,
-            "operationId": 286,
+            "id": {$this->getScopeOperationId('test.createFoo')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('test.createFoo')},
             "allow": true
         },
         {
-            "id": 276,
-            "scopeId": 61,
-            "operationId": 285,
+            "id": {$this->getScopeOperationId('test.listFoo')},
+            "scopeId": {$this->id},
+            "operationId": {$this->getOperationId('test.listFoo')},
             "allow": true
         }
     ]
@@ -327,12 +327,12 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Scope successfully updated",
-    "id": "61"
+    "id": "{$this->id}"
 }
 JSON;
 
@@ -367,12 +367,12 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Scope successfully deleted",
-    "id": "61"
+    "id": "{$this->id}"
 }
 JSON;
 
@@ -443,5 +443,21 @@ JSON;
         $row = $this->connection->fetchAssociative($sql, ['id' => $this->id]);
 
         $this->assertNotEmpty($row);
+    }
+
+    private function getOperationId(string $name): int
+    {
+        return Fixture::getReference('fusio_operation', $name)->resolve($this->connection);
+    }
+
+    /**
+     * The scope operation has no name, so we resolve it through the scope and the operation
+     */
+    private function getScopeOperationId(string $operationName): int
+    {
+        return (int) $this->connection->fetchOne('SELECT id FROM fusio_scope_operation WHERE scope_id = :scope_id AND operation_id = :operation_id', [
+            'scope_id' => $this->id,
+            'operation_id' => $this->getOperationId($operationName),
+        ]);
     }
 }

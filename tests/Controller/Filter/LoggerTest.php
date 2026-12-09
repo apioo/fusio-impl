@@ -71,7 +71,7 @@ class LoggerTest extends DbTestCase
         $log = $this->connection->fetchAssociative('SELECT * FROM fusio_log WHERE id = :id', ['id' => 3]);
 
         $this->assertEquals(3, $log['id']);
-        $this->assertEquals(285, $log['operation_id']);
+        $this->assertEquals($this->getOperationId(), $log['operation_id']);
         $this->assertEquals(1, $log['app_id']);
         $this->assertEquals(1, $log['user_id']);
         $this->assertEquals('127.0.0.1', $log['ip']);
@@ -105,7 +105,7 @@ class LoggerTest extends DbTestCase
         $log = $this->connection->fetchAssociative('SELECT * FROM fusio_log WHERE id = :id', ['id' => 3]);
 
         $this->assertEquals(3, $log['id']);
-        $this->assertEquals(285, $log['operation_id']);
+        $this->assertEquals($this->getOperationId(), $log['operation_id']);
         $this->assertEquals(1, $log['app_id']);
         $this->assertEquals(1, $log['user_id']);
         $this->assertEquals('127.0.0.1', $log['ip']);
@@ -139,7 +139,7 @@ class LoggerTest extends DbTestCase
         $log = $this->connection->fetchAssociative('SELECT * FROM fusio_log WHERE id = :id', ['id' => 3]);
 
         $this->assertEquals(3, $log['id']);
-        $this->assertEquals(285, $log['operation_id']);
+        $this->assertEquals($this->getOperationId(), $log['operation_id']);
         $this->assertEquals(1, $log['app_id']);
         $this->assertEquals(1, $log['user_id']);
         $this->assertEquals('127.0.0.1', $log['ip']);
@@ -174,7 +174,7 @@ class LoggerTest extends DbTestCase
         $log = $this->connection->fetchAssociative('SELECT * FROM fusio_log WHERE id = :id', ['id' => 3]);
 
         $this->assertEquals(3, $log['id']);
-        $this->assertEquals(285, $log['operation_id']);
+        $this->assertEquals($this->getOperationId(), $log['operation_id']);
         $this->assertEquals(1, $log['app_id']);
         $this->assertEquals(1, $log['user_id']);
         $this->assertEquals('127.0.0.1', $log['ip']);
@@ -259,9 +259,7 @@ class LoggerTest extends DbTestCase
     {
         $app = new App(false, 1, 0, 0, '', '', '', [], []);
         $user = new User(false, 1, 0, 0, 0, '', '', 0);
-        $id = Fixture::getReference('fusio_operation', 'test.listFoo')->resolve($this->connection);
-
-        $row = Environment::getService(TableManagerInterface::class)->getTable(Operation::class)->find($id);
+        $row = Environment::getService(TableManagerInterface::class)->getTable(Operation::class)->find($this->getOperationId());
 
         $context->setAuthorization('');
         $context->setIp('127.0.0.1');
@@ -271,6 +269,11 @@ class LoggerTest extends DbTestCase
         $context->setUser($user);
 
         return $context;
+    }
+
+    private function getOperationId(): int
+    {
+        return Fixture::getReference('fusio_operation', 'test.listFoo')->resolve($this->connection);
     }
 
     #[\Override]

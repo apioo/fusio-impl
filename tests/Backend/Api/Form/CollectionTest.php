@@ -22,6 +22,7 @@ namespace Fusio\Impl\Tests\Backend\Api\Form;
 
 use Fusio\Impl\Tests\Authorization;
 use Fusio\Impl\Tests\DbTestCase;
+use Fusio\Impl\Tests\Fixture;
 use Fusio\Impl\Tests\Normalizer;
 
 /**
@@ -43,7 +44,9 @@ class CollectionTest extends DbTestCase
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $operationId = Fixture::getReference('fusio_operation', 'test.createFoo')->resolve($this->connection);
+
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "totalResults": 1,
@@ -55,7 +58,7 @@ class CollectionTest extends DbTestCase
             "id": 1,
             "status": 1,
             "name": "my_form",
-            "operationId": 286,
+            "operationId": {$operationId},
             "metadata": {
                 "foo": "bar"
             }

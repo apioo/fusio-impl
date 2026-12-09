@@ -238,11 +238,11 @@ JSON;
 
         $this->assertEquals([[
             'scope_id' => $scopeId,
-            'operation_id' => 288,
+            'operation_id' => Fixture::getReference('fusio_operation', 'inspect.get')->resolve($this->connection),
             'allow' => 1,
         ], [
             'scope_id' => $scopeId,
-            'operation_id' => 285,
+            'operation_id' => Fixture::getReference('fusio_operation', 'test.listFoo')->resolve($this->connection),
             'allow' => 1,
         ]], $operations);
     }

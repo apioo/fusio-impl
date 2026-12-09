@@ -59,7 +59,7 @@ class EntityTest extends DbTestCase
     "id": 1,
     "status": 1,
     "name": "my_form",
-    "operationId": 286,
+    "operationId": {$this->getOperationId()},
     "uiSchema": {
         "foo": "bar"
     },
@@ -89,7 +89,7 @@ JSON;
     "id": 1,
     "status": 1,
     "name": "my_form",
-    "operationId": 286,
+    "operationId": {$this->getOperationId()},
     "uiSchema": {
         "foo": "bar"
     },
@@ -216,5 +216,10 @@ JSON;
         $row = $this->connection->fetchAssociative($sql);
 
         $this->assertEquals($this->id, $row['id']);
+    }
+
+    private function getOperationId(): int
+    {
+        return Fixture::getReference('fusio_operation', 'test.createFoo')->resolve($this->connection);
     }
 }

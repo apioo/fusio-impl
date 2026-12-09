@@ -85,11 +85,11 @@ JSON;
     public function testPost(): void
     {
         $payload = [
-            'operations' => [285],
-            'actions' => [5],
-            'events' => [75],
-            'cronjobs' => [2],
-            'triggers' => [1],
+            'operations' => [Fixture::getReference('fusio_operation', 'test.listFoo')->resolve($this->connection)],
+            'actions' => [Fixture::getReference('fusio_action', 'Inspect-Action')->resolve($this->connection)],
+            'events' => [Fixture::getReference('fusio_event', 'foo-event')->resolve($this->connection)],
+            'cronjobs' => [Fixture::getReference('fusio_cronjob', 'Test-Cron')->resolve($this->connection)],
+            'triggers' => [Fixture::getReference('fusio_trigger', 'Test-Trigger')->resolve($this->connection)],
         ];
 
         $response = $this->sendRequest('/backend/taxonomy/' . $this->id, 'POST', [

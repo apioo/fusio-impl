@@ -22,6 +22,7 @@ namespace Fusio\Impl\Tests\Backend\Api\Log\Request;
 
 use Fusio\Impl\Tests\Authorization;
 use Fusio\Impl\Tests\DbTestCase;
+use Fusio\Impl\Tests\Fixture;
 use Fusio\Impl\Tests\Normalizer;
 
 /**
@@ -48,7 +49,7 @@ class EntityTest extends DbTestCase
     "kind": "[kind]",
     "id": 1,
     "appId": 3,
-    "operationId": 285,
+    "operationId": {$this->getOperationId()},
     "ip": "127.0.0.1",
     "userAgent": "Mozilla/5.0 (Windows NT 6.3; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/43.0.2357.130 Safari/537.36",
     "method": "GET",
@@ -110,5 +111,10 @@ JSON;
         $body = (string) $response->getBody();
 
         $this->assertEquals(404, $response->getStatusCode(), $body);
+    }
+
+    private function getOperationId(): int
+    {
+        return Fixture::getReference('fusio_operation', 'test.listFoo')->resolve($this->connection);
     }
 }

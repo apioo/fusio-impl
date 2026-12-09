@@ -765,6 +765,46 @@
         "agent"
       ]
     },
+    "backend.agent.getIntroduction": {
+      "path": "/backend/agent/:agent_id/introduction",
+      "method": "GET",
+      "return": {
+        "code": 200,
+        "contentType": "text/plain"
+      },
+      "arguments": {
+        "agent_id": {
+          "in": "path",
+          "schema": {
+            "type": "string"
+          }
+        },
+        "ref_id": {
+          "in": "query",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      },
+      "throws": [
+        {
+          "code": 999,
+          "schema": {
+            "type": "reference",
+            "target": "Common_Message"
+          }
+        }
+      ],
+      "description": "Returns an introduction text for a specific agent",
+      "stability": 2,
+      "security": [
+        "backend.agent"
+      ],
+      "authorization": true,
+      "tags": [
+        "agent"
+      ]
+    },
     "backend.agent.getTools": {
       "path": "/backend/capability/agent/tools",
       "method": "GET",

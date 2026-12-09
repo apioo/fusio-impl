@@ -59,7 +59,7 @@ class EntityTest extends DbTestCase
         $expect = <<<JSON
 {
     "kind": "[kind]",
-    "id": 285,
+    "id": {$this->id},
     "status": 1,
     "name": "test.listFoo",
     "scopes": [
@@ -104,7 +104,7 @@ JSON;
         $expect = <<<JSON
 {
     "kind": "[kind]",
-    "id": 285,
+    "id": {$this->id},
     "status": 1,
     "name": "test.listFoo",
     "scopes": [
@@ -201,12 +201,12 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Operation successfully updated",
-    "id": "285"
+    "id": "{$this->id}"
 }
 JSON;
 
@@ -252,12 +252,14 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $createFooId = Fixture::getReference('fusio_operation', 'test.createFoo')->resolve($this->connection);
+
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Operation successfully updated",
-    "id": "286"
+    "id": "{$createFooId}"
 }
 JSON;
 
@@ -304,12 +306,12 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Operation successfully updated",
-    "id": "285"
+    "id": "{$this->id}"
 }
 JSON;
 
@@ -330,12 +332,12 @@ JSON;
         $body = (string) $response->getBody();
         $body = Normalizer::normalize($body);
 
-        $expect = <<<'JSON'
+        $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Operation successfully deleted",
-    "id": "285"
+    "id": "{$this->id}"
 }
 JSON;
 

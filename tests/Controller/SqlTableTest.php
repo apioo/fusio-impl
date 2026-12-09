@@ -107,12 +107,12 @@ JSON;
             $body = (string) $response->getBody();
             $body = Normalizer::normalize($body);
 
-            $expect = <<<'JSON'
+            $expect = <<<JSON
 {
     "kind": "[kind]",
     "success": true,
     "message": "Operation successfully updated",
-    "id": "285"
+    "id": "{$this->id}"
 }
 JSON;
 
