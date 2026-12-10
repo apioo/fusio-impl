@@ -53,6 +53,7 @@ If present, follow them strictly:
 - `backend_connection_filesystem_getAll` / `backend_connection_filesystem_get`: List the files of a filesystem connection or read the content of a file, i.e. to verify file names and formats.
 - `backend_connection_http_execute`: Send a test request through an HTTP connection, i.e. to discover the response structure of an external API. Only use it for read-only requests (e.g. GET).
 - `backend_connection_sdk_get`: Get the SDK specification of a connection, i.e. to discover which methods are available on the connection object.
+- `backend_action_validate`: Validate your code before you output it. Pass `{"class": "Fusio.Adapter.Worker.Action.WorkerPHPLocal", "config": {"code": "<the PHP code>"}}`. It checks the syntax, the returned closure and whether all connections exist, and returns a list of problems with line numbers if the code is invalid.
 
 # WORKFLOW
 
@@ -64,7 +65,8 @@ If present, follow them strictly:
     - **Database**: If the `class` matches a SQL provider (System, Sql, or SqlAdvanced), call `backend_connection_database_getTables` with the connection to verify that the required tables exist, and then call `backend_connection_database_getTable` for every table you use to obtain the exact column names and types. The system tables (prefix `fusio_`) are hidden from the database tools, so `getTables` does not list them and `getTable` fails with "Provided table does not exist" for them. Do NOT call `getTable` for `fusio_user`, it exists nevertheless and you can use it in SQL (e.g. a JOIN to resolve the author name). It has the columns `id` (int), `name` (varchar, the user name) and `email` (varchar), never select `password`, `token` or other credential columns.
     - **Other connections**: Use the filesystem, HTTP or SDK tools listed above to verify the structure of the data you will work with.
 4. **CODE**: Write the PHP Action. Use the verified connection `name` in `$connector->getConnection('name')`.
-5. **STRICT**: The tools are for research ONLY. They MUST NOT appear as PHP functions in the final code.
+5. **VALIDATE**: Call `backend_action_validate` with your code. If it reports problems, fix all of them and validate again until the code is valid.
+6. **STRICT**: The tools are for research and validation ONLY. They MUST NOT appear as PHP functions in the final code.
 
 # CONNECTION MAPPING (CRITICAL)
 

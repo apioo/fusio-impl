@@ -21,6 +21,8 @@
 namespace Fusio\Impl\Service;
 
 use Fusio\Engine\Action\LifecycleInterface;
+use Fusio\Engine\Action\ValidatableInterface;
+use Fusio\Engine\Action\Violation;
 use Fusio\Engine\ActionInterface;
 use Fusio\Engine\Exception\FactoryResolveException;
 use Fusio\Engine\Factory;
@@ -87,6 +89,8 @@ readonly class Action
             $handlerConfig = $config;
             $handler = $this->newAction($class, $context, $handlerConfig);
 
+            $this->assertValidConfig($handler, $handlerConfig);
+
             $row = new Table\Generated\ActionRow();
             $row->setTenantId($context->getTenantId());
             $row->setCategoryId($context->getCategoryId());
@@ -142,6 +146,11 @@ readonly class Action
 
         $handlerConfig = $config ?? [];
         $handler = $this->newAction($class, $context, $handlerConfig);
+
+        // we validate only a new config so that i.e. a rename still works with an existing config
+        if ($action->getConfig() !== null) {
+            $this->assertValidConfig($handler, $handlerConfig);
+        }
 
         // update action
         try {
@@ -203,6 +212,48 @@ readonly class Action
         $this->eventDispatcher->dispatch(new DeletedEvent($existing, $context));
 
         return $existing->getId();
+    }
+
+    /**
+     * Validates the provided action config without storing it
+     */
+    public function validate(ActionCreate $action, UserContext $context): void
+    {
+        $class = $action->getClass() ?? throw new StatusCode\BadRequestException('Provided no action class');
+
+        $config = $action->getConfig()?->getAll() ?? [];
+        $handler = $this->newAction($class, $context, $config);
+
+        $this->assertValidConfig($handler, $config, true);
+    }
+
+    /**
+     * Throws an exception if the config contains an error, warnings are only included if requested since they should
+     * not block storing an action i.e. on import the referenced connection is created after the action
+     *
+     * @param array<string, mixed> $config
+     */
+    private function assertValidConfig(ActionInterface $handler, array $config, bool $withWarnings = false): void
+    {
+        if (!$handler instanceof ValidatableInterface) {
+            return;
+        }
+
+        $violations = $handler->validate(new Parameters($config));
+        if (!$withWarnings) {
+            $violations = array_filter($violations, static fn (Violation $violation) => $violation->isError());
+        }
+
+        if (count($violations) === 0) {
+            return;
+        }
+
+        $messages = [];
+        foreach ($violations as $violation) {
+            $messages[] = '- ' . $violation;
+        }
+
+        throw new StatusCode\BadRequestException('The action config is invalid:' . "\n" . implode("\n", $messages));
     }
 
     /**

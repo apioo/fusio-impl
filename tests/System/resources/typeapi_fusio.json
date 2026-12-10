@@ -604,6 +604,44 @@
         "action"
       ]
     },
+    "backend.action.validate": {
+      "path": "/backend/capability/action/validate",
+      "method": "POST",
+      "return": {
+        "code": 200,
+        "schema": {
+          "type": "reference",
+          "target": "Common_Message"
+        }
+      },
+      "arguments": {
+        "payload": {
+          "in": "body",
+          "schema": {
+            "type": "reference",
+            "target": "Backend_ActionCreate"
+          }
+        }
+      },
+      "throws": [
+        {
+          "code": 999,
+          "schema": {
+            "type": "reference",
+            "target": "Common_Message"
+          }
+        }
+      ],
+      "description": "Validates an action config without storing it, i.e. it checks the syntax of PHP code and whether all referenced connections exist. Returns a 400 with a list of all problems if the config is invalid",
+      "stability": 2,
+      "security": [
+        "backend.action"
+      ],
+      "authorization": true,
+      "tags": [
+        "action"
+      ]
+    },
     "backend.agent.create": {
       "path": "/backend/agent",
       "method": "POST",

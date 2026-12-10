@@ -177,6 +177,7 @@ class NewInstallation
             'backend_connection_filesystem_get',
             'backend_connection_http_execute',
             'backend_connection_sdk_get',
+            'backend_action_validate',
         ], null, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Action::class);
         $bag->addAgent('default', null, Table\Agent::TYPE_SCHEMA, false, 'Fusio-Schema', 'Creates or changes a schema which describes and validates the request or response body of an operation.', self::readAgent('schema.md'), Introduction\Schema::class, [
         ], Model\Agent\Schema::class, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Schema::class);
@@ -326,6 +327,16 @@ class NewInstallation
                     incoming: Model\Backend\ActionExecuteRequest::class,
                     throws: [999 => Model\Common\Message::class],
                     description: 'Executes a specific action. This method should be used to test an action configuration',
+                ),
+                'action.validate' => new Operation(
+                    action: Backend\Action\Action\Validate::class,
+                    httpMethod: 'POST',
+                    httpPath: '/capability/action/validate',
+                    httpCode: 200,
+                    outgoing: Model\Common\Message::class,
+                    incoming: Model\Backend\ActionCreate::class,
+                    throws: [999 => Model\Common\Message::class],
+                    description: 'Validates an action config without storing it, i.e. it checks the syntax of PHP code and whether all referenced connections exist. Returns a 400 with a list of all problems if the config is invalid',
                 ),
                 'action.getCommits' => new Operation(
                     action: Backend\Action\Action\Commit\GetAll::class,

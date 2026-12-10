@@ -104,6 +104,10 @@ class ToolsTest extends DbTestCase
             "description": "Updates an existing action"
         },
         {
+            "name": "backend_action_validate",
+            "description": "Validates an action config without storing it, i.e. it checks the syntax of PHP code and whether all referenced connections exist. Returns a 400 with a list of all problems if the config is invalid"
+        },
+        {
             "name": "backend_agent_create",
             "description": "Creates a new agent"
         },
