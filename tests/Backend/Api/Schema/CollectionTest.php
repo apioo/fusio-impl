@@ -236,6 +236,124 @@ JSON;
         $this->assertEquals(['entry:Entry', 'self:Bar'], array_keys($schema->getDefinitions()->getAllTypes()));
     }
 
+    public function testPostTypes(): void
+    {
+        // the schema agent produces a list of types instead of a TypeSchema definitions map, the backend converts it
+        $types = <<<'JSON'
+{
+    "types": [
+        {
+            "name": "TodoCollection",
+            "type": "object",
+            "description": "Collection of todo items",
+            "parent": null,
+            "reference": null,
+            "properties": [
+                {"name": "totalResults", "type": "integer", "reference": null, "description": "Total number of todo items", "nullable": false, "deprecated": false},
+                {"name": "entries", "type": "array", "reference": "TodoItem", "description": "List of todo items", "nullable": false, "deprecated": false}
+            ]
+        },
+        {
+            "name": "TodoItem",
+            "type": "object",
+            "description": "A single todo item",
+            "parent": null,
+            "reference": null,
+            "properties": [
+                {"name": "title", "type": "string", "reference": null, "description": "Title of the todo", "nullable": false, "deprecated": false}
+            ]
+        }
+    ],
+    "root": 0
+}
+JSON;
+
+        $response = $this->sendRequest('/backend/schema', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ], json_encode([
+            'name'     => 'Todo-Collection',
+            'source'   => \json_decode($types),
+        ]));
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals(201, $response->getStatusCode(), $body);
+
+        // check database
+        $source = $this->connection->fetchOne('SELECT source FROM fusio_schema WHERE name = :name', ['name' => 'Todo-Collection']);
+
+        $expect = <<<'JSON'
+{
+    "definitions": {
+        "TodoCollection": {
+            "description": "Collection of todo items",
+            "type": "struct",
+            "properties": {
+                "totalResults": {
+                    "deprecated": false,
+                    "description": "Total number of todo items",
+                    "nullable": false,
+                    "type": "integer"
+                },
+                "entries": {
+                    "deprecated": false,
+                    "description": "List of todo items",
+                    "nullable": false,
+                    "type": "array",
+                    "schema": {
+                        "type": "reference",
+                        "target": "TodoItem"
+                    }
+                }
+            }
+        },
+        "TodoItem": {
+            "description": "A single todo item",
+            "type": "struct",
+            "properties": {
+                "title": {
+                    "deprecated": false,
+                    "description": "Title of the todo",
+                    "nullable": false,
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "root": "TodoCollection",
+    "operations": {}
+}
+JSON;
+
+        $this->assertJsonStringEqualsJsonString($expect, $source, $source);
+
+        // test schema
+        /** @var SchemaManagerInterface $schemaManager */
+        $schemaManager = Environment::getService(SchemaManagerInterface::class);
+        $schema = $schemaManager->getSchema('schema:///Todo-Collection');
+
+        $this->assertInstanceOf(SchemaInterface::class, $schema);
+        $this->assertEquals(['self:TodoCollection', 'self:TodoItem'], array_keys($schema->getDefinitions()->getAllTypes()));
+    }
+
+    public function testPostTypesInvalid(): void
+    {
+        $response = $this->sendRequest('/backend/schema', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ], json_encode([
+            'name'     => 'Invalid-Types',
+            'source'   => ['types' => ['foo'], 'root' => 0],
+        ]));
+
+        $body = (string) $response->getBody();
+        $data = \json_decode($body);
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+        $this->assertStringStartsWith('Could not convert the provided schema types into a TypeSchema', $data->message, $body);
+    }
+
     public function testPut(): void
     {
         $response = $this->sendRequest('/backend/schema', 'PUT', [

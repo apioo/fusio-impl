@@ -34,6 +34,9 @@ use PSX\Json\Parser;
 use PSX\Record\RecordInterface;
 use PSX\Schema\Generator;
 use PSX\Schema\SchemaManagerInterface;
+use TypeAPI\Editor\Generator as EditorGenerator;
+use TypeAPI\Editor\Model\Document;
+use TypeAPI\Model\TypeAPI;
 
 /**
  * Schema
@@ -156,15 +159,51 @@ readonly class Schema
      */
     private function parseSource(?RecordInterface $source): ?string
     {
-        if ($source instanceof RecordInterface) {
-            $class = $source->get('$class');
-            if (is_string($class)) {
-                return $class;
-            } else {
-                return Parser::encode($source, JSON_PRETTY_PRINT);
-            }
-        } else {
+        if (!$source instanceof RecordInterface) {
             return null;
         }
+
+        $class = $source->get('$class');
+        if (is_string($class)) {
+            return $class;
+        }
+
+        if ($this->isDocument($source)) {
+            return Parser::encode($this->convertDocument($source), JSON_PRETTY_PRINT);
+        }
+
+        return Parser::encode($source, JSON_PRETTY_PRINT);
+    }
+
+    /**
+     * Returns whether the source uses the document format of the TypeAPI editor, which contains a list of types instead
+     * of a definitions map. This format is i.e. produced by the schema agent and is easier to generate for a LLM
+     *
+     * @param RecordInterface<mixed> $source
+     */
+    private function isDocument(RecordInterface $source): bool
+    {
+        return $source->containsKey('types') && is_array($source->get('types')) && !$source->containsKey('definitions');
+    }
+
+    /**
+     * Converts the document format of the TypeAPI editor into a TypeSchema specification
+     *
+     * @param RecordInterface<mixed> $source
+     */
+    private function convertDocument(RecordInterface $source): TypeAPI
+    {
+        try {
+            $schema = (new EditorGenerator())->toModel(Document::from(Parser::encode($source)));
+        } catch (\Throwable $e) {
+            throw new StatusCode\BadRequestException('Could not convert the provided schema types into a TypeSchema: ' . $e->getMessage(), previous: $e);
+        }
+
+        // invalid entries are skipped by the document so we check that at least one type was converted
+        if ($schema->getDefinitions() === null || $schema->getDefinitions()->isEmpty()) {
+            throw new StatusCode\BadRequestException('Could not convert the provided schema types into a TypeSchema: the types contain no valid type definition');
+        }
+
+        return $schema;
     }
 }
