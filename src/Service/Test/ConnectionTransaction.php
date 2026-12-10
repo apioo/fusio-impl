@@ -37,6 +37,13 @@ class ConnectionTransaction
     private Connector $connector;
     private Connection $connection;
 
+    /**
+     * The SQL connections on which a transaction was started
+     *
+     * @var list<Connection>
+     */
+    private array $started = [];
+
     public function __construct(ConnectionInterface $connectionRepository, Connector $connector, Connection $connection)
     {
         $this->connectionRepository = $connectionRepository;
@@ -44,29 +51,42 @@ class ConnectionTransaction
         $this->connection = $connection;
     }
 
+    /**
+     * Starts a transaction on the Fusio connection and on every configured SQL connection. The connector caches the
+     * instances, so an action which uses a connection afterwards (by id or name) works inside this transaction
+     */
     public function beginTransaction(): void
     {
         $this->connection->beginTransaction();
+        $this->started = [];
 
-        $connections = $this->connectionRepository->getAll();
-        foreach ($connections as $connection) {
-            $instance = $this->connector->getConnection($connection->getId());
-            if ($instance instanceof Connection) {
-                $instance->beginTransaction();
+        foreach ($this->connectionRepository->getAll() as $connection) {
+            try {
+                $instance = $this->connector->getConnection($connection->getId());
+                if ($instance instanceof Connection) {
+                    $instance->beginTransaction();
+                    $this->started[] = $instance;
+                }
+            } catch (\Throwable) {
+                // a connection which can not be created or reached can also not be used by the action, so it does
+                // not need a transaction and must not block the execution
             }
         }
     }
 
     public function rollBack(): void
     {
-        $this->connection->rollBack();
+        $started = $this->started;
+        $this->started = [];
 
-        $connections = $this->connectionRepository->getAll();
-        foreach ($connections as $connection) {
-            $instance = $this->connector->getConnection($connection->getId());
-            if ($instance instanceof Connection) {
+        foreach ($started as $instance) {
+            if ($instance->isTransactionActive()) {
                 $instance->rollBack();
             }
+        }
+
+        if ($this->connection->isTransactionActive()) {
+            $this->connection->rollBack();
         }
     }
 }

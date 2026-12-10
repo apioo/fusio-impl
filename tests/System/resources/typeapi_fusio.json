@@ -15697,7 +15697,7 @@
           "type": "string"
         },
         "source": {
-          "description": "The TypeSchema specification to describe a JSON payload",
+          "description": "The specification to describe a JSON payload, either a TypeSchema specification or a list of types which is converted into a TypeSchema",
           "type": "reference",
           "target": "Backend_SchemaSource"
         },
@@ -15789,7 +15789,7 @@
       }
     },
     "Backend_SchemaSource": {
-      "description": "Contains the TypeSchema specification",
+      "description": "Contains either a TypeSchema specification i.e. {\"definitions\": {\"Todo\": {\"type\": \"struct\", \"properties\": {...}}}, \"root\": \"Todo\"} or a list of types i.e. {\"types\": [{\"name\": \"Todo\", \"type\": \"object\", \"properties\": [{\"name\": \"title\", \"type\": \"string\"}]}], \"root\": 0} which is converted into a TypeSchema",
       "type": "map",
       "schema": {
         "type": "any"

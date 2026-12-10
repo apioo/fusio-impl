@@ -20,12 +20,12 @@
 
 namespace Fusio\Impl\Backend\Action\Action;
 
-use Doctrine\DBAL\Connection;
 use Fusio\Engine\ActionInterface;
 use Fusio\Engine\ContextInterface;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Service\Action;
+use Fusio\Impl\Service\Test\ConnectionTransaction;
 use Fusio\Impl\Service\TypeSystem\KindBuilder;
 use Fusio\Model\Backend\ActionExecuteRequest;
 use Fusio\Model\Backend\ActionExecuteResponse;
@@ -48,7 +48,7 @@ readonly class Execute implements ActionInterface
 {
     private Converter $exceptionConverter;
 
-    public function __construct(private Action\Executor $actionExecutorService, private Connection $connection)
+    public function __construct(private Action\Executor $actionExecutorService, private ConnectionTransaction $connectionTransaction)
     {
         $this->exceptionConverter = new Converter(true);
     }
@@ -59,7 +59,9 @@ readonly class Execute implements ActionInterface
 
         assert($body instanceof ActionExecuteRequest);
 
-        $this->connection->beginTransaction();
+        // the execution is only a test, so we start a transaction on the Fusio connection and on all configured SQL
+        // connections, which the action can use, and roll back every change afterwards
+        $this->connectionTransaction->beginTransaction();
 
         try {
             $response = $this->actionExecutorService->execute(
@@ -105,7 +107,7 @@ readonly class Execute implements ActionInterface
             ];
         }
 
-        $this->connection->rollBack();
+        $this->connectionTransaction->rollBack();
 
         return $return;
     }
