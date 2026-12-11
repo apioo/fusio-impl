@@ -832,6 +832,10 @@ class ToolsTest extends DbTestCase
             "description": "Setup a new tenant"
         },
         {
+            "name": "backend_test_execute",
+            "description": "Runs a single test and returns the test with the result"
+        },
+        {
             "name": "backend_test_get",
             "description": "Returns a specific test"
         },

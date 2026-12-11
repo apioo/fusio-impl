@@ -2140,6 +2140,15 @@ class NewInstallation
                     throws: [999 => Model\Common\Message::class],
                     description: 'Run all tests',
                 ),
+                'test.execute' => new Operation(
+                    action: Backend\Action\Test\Execute::class,
+                    httpMethod: 'POST',
+                    httpPath: '/test/:test_id',
+                    httpCode: 200,
+                    outgoing: Model\Backend\Test::class,
+                    throws: [999 => Model\Common\Message::class],
+                    description: 'Runs a single test and returns the test with the result',
+                ),
                 'test.update' => new Operation(
                     action: Backend\Action\Test\Update::class,
                     httpMethod: 'PUT',

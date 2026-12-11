@@ -9566,6 +9566,43 @@
         "tenant"
       ]
     },
+    "backend.test.execute": {
+      "path": "/backend/test/:test_id",
+      "method": "POST",
+      "return": {
+        "code": 200,
+        "schema": {
+          "type": "reference",
+          "target": "Backend_Test"
+        }
+      },
+      "arguments": {
+        "test_id": {
+          "in": "path",
+          "schema": {
+            "type": "string"
+          }
+        }
+      },
+      "throws": [
+        {
+          "code": 999,
+          "schema": {
+            "type": "reference",
+            "target": "Common_Message"
+          }
+        }
+      ],
+      "description": "Runs a single test and returns the test with the result",
+      "stability": 2,
+      "security": [
+        "backend.test"
+      ],
+      "authorization": true,
+      "tags": [
+        "test"
+      ]
+    },
     "backend.test.get": {
       "path": "/backend/test/:test_id",
       "method": "GET",

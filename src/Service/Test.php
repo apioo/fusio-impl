@@ -98,6 +98,30 @@ readonly class Test
         }
     }
 
+    /**
+     * Runs a single test, in contrast to run() it also executes a test which was already successful
+     */
+    public function execute(string $testId, UserContext $context): int
+    {
+        $test = $this->testTable->findOneByTenantAndId($context->getTenantId(), $context->getCategoryId(), (int) $testId);
+        if (!$test instanceof Table\Generated\TestRow) {
+            throw new StatusCode\NotFoundException('Could not find test');
+        }
+
+        if ($test->getStatus() === Table\Test::STATUS_DISABLED) {
+            throw new StatusCode\BadRequestException('The test is disabled, enable it first');
+        }
+
+        $operation = $this->operationTable->findOneByIdentifier($context->getTenantId(), $context->getCategoryId(), '' . $test->getOperationId());
+        if (!$operation instanceof Table\Generated\OperationRow) {
+            throw new StatusCode\NotFoundException('Could not find the operation of the test');
+        }
+
+        $this->runner->run($test, $operation, $this->runner->authenticate($context));
+
+        return $test->getId();
+    }
+
     public function update(string $testId, Model\Backend\Test $test, UserContext $context): int
     {
         $existing = $this->testTable->findOneByTenantAndId($context->getTenantId(), $context->getCategoryId(), (int) $testId);
@@ -108,7 +132,15 @@ readonly class Test
         $config = $test->getConfig();
         $body = $config?->getBody();
 
-        $existing->setStatus($test->getStatus() ?? $existing->getStatus());
+        // a changed config invalidates the last result, so the test is pending again, only a disabled test stays
+        // disabled, unless the request enables it
+        $status = $test->getStatus();
+        if ($status === Table\Test::STATUS_DISABLED || ($status === null && $existing->getStatus() === Table\Test::STATUS_DISABLED)) {
+            $existing->setStatus(Table\Test::STATUS_DISABLED);
+        } else {
+            $existing->setStatus(Table\Test::STATUS_PENDING);
+        }
+
         $existing->setUriFragments($config?->getUriFragments());
         $existing->setParameters($config?->getParameters());
         $existing->setHeaders($config?->getHeaders());
