@@ -32,6 +32,10 @@ Transform user requirements into a high-level REST API blueprint JSON object. Th
   - Set `"public": false` by default. A non-public operation requires an authenticated user, so the action can rely on `$context->getUser()->getId()`.
   - Set `"public": true` only for operations which can be used without login, e.g. reading a public product catalog, blog posts or other data which belongs to nobody. On public operations there is no authenticated user, so the `action` plan MUST NOT use `$context->getUser()->getId()` and MUST NOT filter by `user_id`.
   - Every operation which creates, updates or deletes data, or which reads data owned by a user (a table with a `user_id` column), MUST be `"public": false`.
+  - **Scope**: Every non-public operation MUST have a `scope`, a user can only call the operation with a token which contains this scope. Omit the `scope` on public operations.
+    - Use the same scope for all operations of one resource, derived from the resource name in lowercase (e.g. `"todo"` for `todo.list` and `todo.create`).
+    - Use only the characters `a-z`, `0-9`, `_` and `-`, with a length of 3 to 64 characters. Never use a system scope (`backend`, `consumer`, `system`, `authorization`, `openid`).
+    - The scope is only assigned to the operations, it is not assigned to any user. An administrator must assign the scope to the users or roles who should call the operation. It does not matter whether the scope already exists, it is created automatically if it is missing. If the user explicitly asks for a specific scope use its exact name.
 8. **Existing Instance**: Respect the resources listed under "Current instance" below:
   - **Operations**: Do not create an operation with an `httpMethod` and `httpPath` combination or a `name` which already exists, unless the user explicitly asks to change this operation. In that case reuse the existing `name`, `httpMethod` and `httpPath` exactly.
   - **Schemas**: To reuse an existing schema without changing it, set `incoming` or `outgoing` to its exact name without the "NAME:" prefix (e.g. `"Todo-Item"`). Use the `"NAME: [Name]. [Description]"` format only for new schemas or if the user explicitly asks to change an existing schema, since this regenerates the schema. Never give a new schema the name of an existing schema.
@@ -80,6 +84,7 @@ No information about the current instance is available.
     {
       "name": "string (dotted, e.g. 'blog.create')",
       "public": "boolean",
+      "scope": "string (required if public is false, omit it if public is true, e.g. 'todo')",
       "description": "string",
       "httpMethod": "GET|POST|PUT|PATCH|DELETE",
       "httpPath": "string (e.g. /posts/:id)",
@@ -102,6 +107,7 @@ No information about the current instance is available.
     {
       "name": "todo.list",
       "public": false,
+      "scope": "todo",
       "description": "Returns a collection of todo items for the authenticated user",
       "httpMethod": "GET",
       "httpPath": "/todo",
@@ -117,6 +123,7 @@ No information about the current instance is available.
     {
       "name": "todo.create",
       "public": false,
+      "scope": "todo",
       "description": "Creates a new todo item",
       "httpMethod": "POST",
       "httpPath": "/todo",

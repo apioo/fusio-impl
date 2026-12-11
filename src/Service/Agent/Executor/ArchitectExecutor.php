@@ -37,6 +37,7 @@ use Fusio\Model\Backend\OperationParameters;
 use Fusio\Model\Backend\OperationSchema;
 use Fusio\Model\Backend\OperationUpdate;
 use Fusio\Model\Common\Message;
+use InvalidArgumentException;
 use PSX\Json\Parser;
 use PSX\Schema\ObjectMapperInterface;
 use PSX\Schema\SchemaSource;
@@ -55,6 +56,13 @@ use Throwable;
  */
 readonly class ArchitectExecutor
 {
+    private const string DEFAULT_SCOPE = 'default';
+
+    /**
+     * System scopes except the default scope, these must not be assigned by a blueprint
+     */
+    private const array SYSTEM_SCOPES = ['backend', 'consumer', 'system', 'authorization', 'openid'];
+
     public function __construct(
         private Service\Agent\Sender $sender,
         private Table\Agent $agentTable,
@@ -183,17 +191,20 @@ readonly class ArchitectExecutor
 
         $userContext = $this->contextFactory->newActionContext($context);
 
+        // a non-public operation can only be called with a token which has a scope assigned to the operation
+        $scope = ($operation->getPublic() ?? false) ? null : $this->resolveScope($operation->getScope());
+
         $existing = $this->operationTable->findOneByTenantAndName($userContext->getTenantId(), $userContext->getCategoryId(), $name);
         if ($existing instanceof Table\Generated\OperationRow && $existing->getStatus() === Table\Operation::STATUS_ACTIVE) {
             $update = new OperationUpdate();
-            $this->fillOperation($update, $operation, $parameters, $incoming, $outgoing, $action);
+            $this->fillOperation($update, $operation, $parameters, $incoming, $outgoing, $action, $scope);
 
             $this->operationService->update('' . $existing->getId(), $update, $userContext);
 
             $logger->log('Operation update: ' . $name, true);
         } else {
             $create = new OperationCreate();
-            $this->fillOperation($create, $operation, $parameters, $incoming, $outgoing, $action);
+            $this->fillOperation($create, $operation, $parameters, $incoming, $outgoing, $action, $scope);
 
             $this->operationService->create($create, $userContext);
 
@@ -204,9 +215,34 @@ readonly class ArchitectExecutor
     }
 
     /**
+     * Returns the scope for a non-public operation, the architect agent chooses the scope and all operations of a
+     * resource should share the same scope. If the agent has not provided a scope we use the default scope which is
+     * assigned to every role
+     *
+     * @throws InvalidArgumentException
+     */
+    private function resolveScope(?string $scope): string
+    {
+        $scope = strtolower(trim($scope ?? ''));
+        if ($scope === '') {
+            return self::DEFAULT_SCOPE;
+        }
+
+        if (!preg_match('/^[a-z0-9_-]{3,64}$/', $scope) || ctype_digit($scope)) {
+            throw new InvalidArgumentException('The scope "' . $scope . '" is invalid, it must consist of 3 to 64 characters (a-z, 0-9, _ and -) and must not consist only of digits');
+        }
+
+        if (in_array($scope, self::SYSTEM_SCOPES, true)) {
+            throw new InvalidArgumentException('The scope "' . $scope . '" is a system scope and can not be used for an operation');
+        }
+
+        return $scope;
+    }
+
+    /**
      * @param array<string, OperationSchema> $parameters
      */
-    private function fillOperation(OperationCreate|OperationUpdate $target, BlueprintOperation $operation, array $parameters, ?string $incoming, ?string $outgoing, string $action): void
+    private function fillOperation(OperationCreate|OperationUpdate $target, BlueprintOperation $operation, array $parameters, ?string $incoming, ?string $outgoing, string $action, ?string $scope): void
     {
         $target->setName($operation->getName());
         $target->setActive(true);
@@ -220,6 +256,7 @@ readonly class ArchitectExecutor
         $target->setIncoming($incoming);
         $target->setOutgoing($outgoing);
         $target->setAction($action);
+        $target->setScopes($scope !== null ? [$scope] : []);
     }
 
     private function resolveSchema(string $prompt, int $schemaAgentId, ContextInterface $context, StepLogger $logger, ArchitectExecution $execution): ?string
