@@ -190,6 +190,7 @@ class NewInstallation
             'backend_connection_database_getTables',
             'backend_connection_database_getTable',
             'backend_connection_database_getRows',
+            'backend_user_getAll',
         ], Model\Agent\Seed::class, tenantId: $tenantId, action: Backend\Action\Agent\Executor\Seed::class);
 
         foreach (self::getOperations() as $category => $operations) {
