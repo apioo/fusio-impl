@@ -23,6 +23,7 @@ namespace Fusio\Impl\Tests\Consumer\Api\Authorize;
 use Fusio\Impl\Tests\Authorization;
 use Fusio\Impl\Tests\DbTestCase;
 use Fusio\Impl\Tests\Fixture;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * AuthorizeTest
@@ -443,6 +444,39 @@ JSON;
         $this->assertEquals(200, $response->getStatusCode(), $body);
         $this->assertEquals('invalid_request', $data['type'], $body);
         $this->assertEquals('Redirect uri must have the same host as the app url', $data['error'], $body);
+    }
+
+    #[DataProvider('ambiguousRedirectUriProvider')]
+    public function testPostAmbiguousRedirectUri(string $redirectUri): void
+    {
+        $response = $this->sendRequest('/consumer/authorize', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'responseType' => 'code',
+            'clientId' => '5347307d-d801-4075-9aaa-a21a29a448c5',
+            'redirectUri' => $redirectUri,
+            'scope' => 'bar,backend,authorization,foo',
+            'state' => 'state',
+            'allow' => true,
+        ]));
+
+        $body = (string) $response->getBody();
+        $data = json_decode($body, true);
+
+        $this->assertEquals(200, $response->getStatusCode(), $body);
+        $this->assertEquals('invalid_request', $data['type'], $body);
+        $this->assertEquals('Provided an invalid redirect uri', $data['error'], $body);
+        $this->assertArrayNotHasKey('redirectUri', $data, $body);
+    }
+
+    public static function ambiguousRedirectUriProvider(): array
+    {
+        return [
+            ['http://evil.example\\@google.com'],
+            ['http://evil.example\\.google.com'],
+            ['http://evil.example@google.com'],
+        ];
     }
 
     public function testPut(): void

@@ -22,6 +22,7 @@ namespace Fusio\Impl\Tests\Consumer\Api\Identity;
 
 use Fusio\Impl\Tests\Authorization;
 use Fusio\Impl\Tests\DbTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PSX\Uri\Url;
 
 /**
@@ -70,6 +71,29 @@ class RedirectTest extends DbTestCase
         $this->assertEquals('facebook-key', $parameters['client_id']);
         $this->assertNotEmpty($parameters['state']);
         $this->assertEquals('http://127.0.0.1/consumer/identity/1/exchange', $parameters['redirect_uri']);
+    }
+
+    #[DataProvider('invalidRedirectUriProvider')]
+    public function testGetRedirectInvalid(string $redirectUri): void
+    {
+        $response = $this->sendRequest('/consumer/identity/1/redirect?redirect_uri=' . urlencode($redirectUri), 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ]);
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+    }
+
+    public static function invalidRedirectUriProvider(): array
+    {
+        return [
+            ['http://evil.example/callback'],
+            ['http://evil.example\\@127.0.0.1/callback'],
+            ['http://evil.example@127.0.0.1/callback'],
+            ['javascript://127.0.0.1/%0aalert(1)'],
+        ];
     }
 
     public function testPost(): void

@@ -21,6 +21,7 @@
 namespace Fusio\Impl\Service\User;
 
 use Fusio\Impl\Service;
+use Fusio\Impl\Service\Security\RedirectUri;
 use Fusio\Impl\Table;
 use Fusio\Model\Consumer\AuthorizeRequest;
 use Fusio\Model\Consumer\AuthorizeResponse;
@@ -74,8 +75,8 @@ readonly class Authorize
             if ($url instanceof Url) {
                 $appUrl = $app->getUrl();
                 if (!empty($appUrl)) {
-                    $host = $url->getHost();
-                    $appHost = Url::parse($appUrl)->getHost();
+                    $host = strtolower($url->getHost());
+                    $appHost = strtolower(Url::parse($appUrl)->getHost());
                     if ($host !== $appHost && !str_ends_with($host, '.' . $appHost)) {
                         throw new InvalidRequestException('Redirect uri must have the same host as the app url');
                     }
@@ -148,16 +149,10 @@ readonly class Authorize
         }
 
         try {
-            $redirectUri = Url::parse($url);
+            return RedirectUri::parse($url);
         } catch (InvalidFormatException $e) {
             throw new InvalidRequestException('Provided an invalid redirect uri', previous: $e);
         }
-
-        if (!in_array($redirectUri->getScheme(), ['http', 'https'])) {
-            throw new InvalidRequestException('Provided an invalid redirect uri');
-        }
-
-        return $redirectUri;
     }
 
     private function saveUserDecision(int $userId, int $appId, bool $allow): void

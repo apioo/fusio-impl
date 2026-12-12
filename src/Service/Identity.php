@@ -32,6 +32,7 @@ use Fusio\Impl\Event\Identity\UpdatedEvent;
 use Fusio\Impl\Provider\Identity\Fusio;
 use Fusio\Impl\Provider\IdentityProvider;
 use Fusio\Impl\Service;
+use Fusio\Impl\Service\Security\RedirectUri;
 use Fusio\Impl\Table;
 use Fusio\Model;
 use JsonException;
@@ -42,6 +43,7 @@ use PSX\Http\Exception as StatusCode;
 use PSX\Json\Parser;
 use PSX\OAuth2\AccessToken;
 use PSX\Sql\Condition;
+use PSX\Uri\Exception\InvalidFormatException;
 use PSX\Uri\Uri;
 use PSX\Uri\Url;
 
@@ -209,10 +211,14 @@ readonly class Identity
         }
 
         if (!empty($redirectUri)) {
-            $redirectUrl = Url::parse($redirectUri);
+            $redirectUrl = $this->parseRedirectUri($redirectUri);
             $appUrl = Url::parse($app->getUrl());
-            if ($redirectUrl->getHost() !== $appUrl->getHost()) {
+            if (strcasecmp($redirectUrl->getHost(), $appUrl->getHost()) !== 0) {
                 throw new StatusCode\BadRequestException('Provided redirect url must have the same host as the configured app url');
+            }
+
+            if (strcasecmp($appUrl->getScheme(), 'https') === 0 && strcasecmp($redirectUrl->getScheme(), 'https') !== 0) {
+                throw new StatusCode\BadRequestException('Provided redirect url must use https');
             }
         }
 
@@ -256,7 +262,7 @@ readonly class Identity
             throw new StatusCode\BadRequestException('Provided identity state was not requested');
         }
 
-        if (LocalDateTime::now()->plusHours(1)->isBefore($identityRequest->getInsertDate())) {
+        if (LocalDateTime::now()->isAfter($identityRequest->getInsertDate()->plusHours(1))) {
             throw new StatusCode\BadRequestException('Provided identity request is expired');
         }
 
@@ -313,7 +319,7 @@ readonly class Identity
         }
 
         // redirect the user in case a redirect uri was provided
-        $url = Url::parse($redirectUri);
+        $url = $this->parseRedirectUri($redirectUri);
         $url = $url->withParameters(array_merge($url->getParameters(), [
             'access_token' => $accessToken->getAccessToken(),
             'token_type' => $accessToken->getTokenType(),
@@ -323,6 +329,15 @@ readonly class Identity
         ]));
 
         throw new StatusCode\FoundException($url->toString());
+    }
+
+    private function parseRedirectUri(string $redirectUri): Url
+    {
+        try {
+            return RedirectUri::parse($redirectUri);
+        } catch (InvalidFormatException $e) {
+            throw new StatusCode\BadRequestException('Provided an invalid redirect url', previous: $e);
+        }
     }
 
     private function buildRedirectUri(Table\Generated\IdentityRow $existing): string
