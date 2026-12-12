@@ -202,6 +202,9 @@ JSON;
         $this->assertStringContainsString('Event does not exist', $body, $body);
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function providerForeignCategoryEvent(): array
     {
         return [
