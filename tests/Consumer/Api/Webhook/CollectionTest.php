@@ -20,10 +20,12 @@
 
 namespace Fusio\Impl\Tests\Consumer\Api\Webhook;
 
+use Fusio\Impl\Table;
 use Fusio\Impl\Tests\Authorization;
 use Fusio\Impl\Tests\DbTestCase;
 use Fusio\Impl\Tests\Fixture;
 use Fusio\Impl\Tests\Normalizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * CollectionTest
@@ -176,6 +178,57 @@ JSON;
 
         $this->assertEquals(400, $response->getStatusCode(), $body);
         $this->assertStringContainsString('Webhook endpoint must be a valid url', $body, $body);
+    }
+
+    #[DataProvider('providerForeignCategoryEvent')]
+    public function testPostForeignCategoryEvent(string $eventName): void
+    {
+        // the event exists but belongs to a category which is not accessible for the consumer
+        $eventId = $this->connection->fetchOne('SELECT id FROM fusio_event WHERE name = :name', ['name' => $eventName]);
+        $this->assertNotEmpty($eventId);
+
+        $response = $this->sendRequest('/consumer/webhook', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'event' => $eventName,
+            'name' => 'test',
+            'endpoint' => 'http://10.0.0.5/new-callback.php',
+        ]));
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+        $this->assertStringContainsString('Event does not exist', $body, $body);
+    }
+
+    public static function providerForeignCategoryEvent(): array
+    {
+        return [
+            ['fusio.connection.create'],
+            ['fusio.connection.update'],
+            ['fusio.user.delete'],
+            ['fusio.app.delete'],
+        ];
+    }
+
+    public function testPostDeletedEvent(): void
+    {
+        $this->connection->update('fusio_event', ['status' => Table\Event::STATUS_DELETED], ['id' => $this->eventFooId]);
+
+        $response = $this->sendRequest('/consumer/webhook', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'event' => 'foo-event',
+            'name' => 'test',
+            'endpoint' => 'http://10.0.0.5/new-callback.php',
+        ]));
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals(400, $response->getStatusCode(), $body);
+        $this->assertStringContainsString('Event does not exist', $body, $body);
     }
 
     public function testPut(): void

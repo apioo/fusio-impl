@@ -55,9 +55,12 @@ class Webhook
     {
         $this->assertMaxWebhookCount($context);
 
-        // check whether the event exists
+        // check whether the event exists, a consumer can only subscribe to active events of the own category otherwise
+        // he would receive i.e. internal backend events which contain sensitive data
         $condition = Condition::withAnd();
         $condition->equals(Table\Generated\EventTable::COLUMN_TENANT_ID, $context->getTenantId());
+        $condition->equals(Table\Generated\EventTable::COLUMN_CATEGORY_ID, $context->getCategoryId());
+        $condition->equals(Table\Generated\EventTable::COLUMN_STATUS, Table\Event::STATUS_ACTIVE);
         $condition->equals(Table\Generated\EventTable::COLUMN_NAME, $webhook->getEvent());
 
         $event = $this->eventTable->findOneBy($condition);
