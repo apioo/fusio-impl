@@ -20,10 +20,15 @@
 
 namespace Fusio\Impl\Controller;
 
+use Fusio\Impl\Framework\Loader\ContextFactory;
 use Fusio\Impl\Service\Mcp;
+use Fusio\Impl\Service\Security\TokenValidator;
 use Fusio\Impl\Service\System\FrameworkConfig;
+use Mcp\Server\Transport\Http\Middleware\CorsMiddleware;
+use Mcp\Server\Transport\Http\Middleware\DnsRebindingProtectionMiddleware;
 use Mcp\Server\Transport\StreamableHttpTransport;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Server\MiddlewareInterface;
 use Psr\Log\LoggerInterface;
 use PSX\Api\Attribute\Delete;
 use PSX\Api\Attribute\Get;
@@ -54,6 +59,8 @@ class McpController extends ControllerAbstract implements FilterInterface
         private readonly LoggerInterface $logger,
         private readonly PsrFactory $psrFactory,
         private readonly FrameworkConfig $frameworkConfig,
+        private readonly TokenValidator $tokenValidator,
+        private readonly ContextFactory $contextFactory,
     ) {
     }
 
@@ -94,8 +101,14 @@ class McpController extends ControllerAbstract implements FilterInterface
             throw new ServiceUnavailableException('MCP service is not enabled');
         }
 
+        // the 401 response points the client to the resource metadata from where it starts the OAuth2 flow
+        $this->tokenValidator->assertValidToken(
+            $this->contextFactory->getActive()->getAuthorization(),
+            $this->frameworkConfig->getDispatchUrl('.well-known', 'oauth-protected-resource', 'mcp')
+        );
+
         $factory = new Psr17Factory();
-        $transport = new StreamableHttpTransport($this->psrFactory->toPsrServerRequest($request), $factory, $factory, $this->logger);
+        $transport = new StreamableHttpTransport($this->psrFactory->toPsrServerRequest($request), $factory, $factory, $this->logger, $this->getMiddleware());
 
         $server = $this->mcp->build();
 
@@ -106,5 +119,25 @@ class McpController extends ControllerAbstract implements FilterInterface
         $response->setBody($psrResponse->getBody());
 
         $filterChain->handle($request, $response);
+    }
+
+    /**
+     * By default the SDK only accepts localhost as host header, so we need to also allow the host of this instance
+     *
+     * @return list<MiddlewareInterface>
+     */
+    private function getMiddleware(): array
+    {
+        $allowedHosts = ['localhost', '127.0.0.1', '[::1]'];
+
+        $host = parse_url($this->frameworkConfig->getUrl(), PHP_URL_HOST);
+        if (!empty($host)) {
+            $allowedHosts[] = $host;
+        }
+
+        return [
+            new CorsMiddleware(),
+            new DnsRebindingProtectionMiddleware($allowedHosts),
+        ];
     }
 }

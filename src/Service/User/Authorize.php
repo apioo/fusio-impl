@@ -50,10 +50,12 @@ readonly class Authorize
         private Table\Token $tokenTable,
         private Table\User\Grant $userGrantTable,
         private Service\System\FrameworkConfig $frameworkConfig,
+        private Service\OAuth2\Pkce $pkce,
+        private Service\OAuth2\ClientMetadata $clientMetadata,
     ) {
     }
 
-    public function authorize(int $userId, AuthorizeRequest $request): AuthorizeResponse
+    public function authorize(int $userId, AuthorizeRequest $request, ?string $codeChallenge = null, ?string $codeChallengeMethod = null): AuthorizeResponse
     {
         $url = null;
 
@@ -71,7 +73,16 @@ readonly class Authorize
 
             $app = $this->getApp($clientId);
 
-            if ($url instanceof Url) {
+            $isPublicClient = $this->clientMetadata->isPublicClient($app);
+            if ($isPublicClient) {
+                // dynamically registered clients must use one of their registered redirect uris
+                if (!$this->clientMetadata->isRegisteredRedirectUri($app, $request->getRedirectUri())) {
+                    // never redirect to an unknown uri
+                    $url = null;
+
+                    throw new InvalidRequestException('Redirect uri is not registered for this client');
+                }
+            } elseif ($url instanceof Url) {
                 $appUrl = $app->getUrl();
                 if (!empty($appUrl)) {
                     $host = $url->getHost();
@@ -82,6 +93,18 @@ readonly class Authorize
                 } else {
                     throw new ServerErrorException('App has no url configured');
                 }
+            }
+
+            if (!empty($codeChallenge)) {
+                if ($codeChallengeMethod !== Service\OAuth2\Pkce::METHOD_S256) {
+                    throw new InvalidRequestException('Only the code challenge method S256 is supported');
+                }
+
+                if (!$this->pkce->isValidChallenge($codeChallenge)) {
+                    throw new InvalidRequestException('Provided an invalid code challenge');
+                }
+            } elseif ($isPublicClient) {
+                throw new InvalidRequestException('A code challenge is required for this client');
             }
 
             $scope = $request->getScope();
@@ -105,7 +128,8 @@ readonly class Authorize
                 $app->getId(),
                 $userId,
                 $url?->toString(),
-                $scopes
+                $scopes,
+                $codeChallenge ?: null
             );
 
             if ($url instanceof Url) {

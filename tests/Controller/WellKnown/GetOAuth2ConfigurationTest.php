@@ -44,7 +44,11 @@ class GetOAuth2ConfigurationTest extends DbTestCase
     "authorization_endpoint": "http:\/\/127.0.0.1\/authorization\/authorize",
     "token_endpoint": "http:\/\/127.0.0.1\/authorization\/token",
     "token_endpoint_auth_methods_supported": [
-        "client_secret_basic"
+        "client_secret_basic",
+        "none"
+    ],
+    "code_challenge_methods_supported": [
+        "S256"
     ],
     "token_endpoint_auth_signing_alg_values_supported": [
         "HS256"
@@ -68,7 +72,8 @@ class GetOAuth2ConfigurationTest extends DbTestCase
         "password",
         "refresh_token"
     ],
-    "service_documentation": "https:\/\/docs.fusio-project.org\/"
+    "service_documentation": "https:\/\/docs.fusio-project.org\/",
+    "registration_endpoint": "http:\/\/127.0.0.1\/authorization\/register"
 }
 JSON;
 

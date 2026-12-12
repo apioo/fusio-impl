@@ -12,7 +12,7 @@
   ],
   "require": {
     "php": ">=8.4",
-    "psx/framework": "^8.0",
+    "psx/framework": "^8.3.1",
     "psx/openssl": "^2.0",
     "psx/cloudevents": "^1.0",
     "typeapi/editor": "^1.3",

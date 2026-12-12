@@ -32,6 +32,7 @@ use PSX\OAuth2\Exception\ErrorExceptionAbstract;
 use PSX\OAuth2\Exception\InvalidClientException;
 use PSX\OAuth2\Exception\InvalidRequestException;
 use PSX\OAuth2\Grant;
+use PSX\OAuth2\GrantInterface;
 
 /**
  * RefreshToken
@@ -48,7 +49,20 @@ class RefreshToken extends RefreshTokenAbstract
         private Service\Firewall $firewallService,
         private Table\Firewall\Log $firewallLogTable,
         private IPResolver $ipResolver,
+        private Table\App $appTable,
+        private Table\Token $tokenTable,
+        private Service\OAuth2\ClientMetadata $clientMetadata,
     ) {
+    }
+
+    public function generateAccessToken(?Credentials $credentials, GrantInterface $grant): AccessToken
+    {
+        // public clients have no secret, the refresh token itself is the credential
+        if ($credentials === null && $grant instanceof Grant\RefreshToken && $this->isIssuedToPublicClient($grant->getRefreshToken())) {
+            $credentials = new Credentials('', '');
+        }
+
+        return parent::generateAccessToken($credentials, $grant);
     }
 
     protected function generate(Credentials $credentials, Grant\RefreshToken $grant): AccessToken
@@ -97,5 +111,18 @@ class RefreshToken extends RefreshTokenAbstract
 
             throw $e;
         }
+    }
+
+    private function isIssuedToPublicClient(string $refreshToken): bool
+    {
+        $token = $this->tokenTable->findOneByTenantAndRefreshToken($this->frameworkConfig->getTenantId(), $refreshToken);
+        $appId = $token?->getAppId();
+        if (empty($appId)) {
+            return false;
+        }
+
+        $app = $this->appTable->findOneByTenantAndId($this->frameworkConfig->getTenantId(), $appId);
+
+        return $app !== null && $this->clientMetadata->isPublicClient($app);
     }
 }

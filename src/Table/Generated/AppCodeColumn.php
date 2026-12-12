@@ -10,5 +10,6 @@ enum AppCodeColumn : string implements \PSX\Sql\ColumnInterface
     case CODE = \Fusio\Impl\Table\Generated\AppCodeTable::COLUMN_CODE;
     case REDIRECT_URI = \Fusio\Impl\Table\Generated\AppCodeTable::COLUMN_REDIRECT_URI;
     case SCOPE = \Fusio\Impl\Table\Generated\AppCodeTable::COLUMN_SCOPE;
+    case CODE_CHALLENGE = \Fusio\Impl\Table\Generated\AppCodeTable::COLUMN_CODE_CHALLENGE;
     case DATE = \Fusio\Impl\Table\Generated\AppCodeTable::COLUMN_DATE;
 }

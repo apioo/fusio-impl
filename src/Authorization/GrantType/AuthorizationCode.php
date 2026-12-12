@@ -52,6 +52,9 @@ class AuthorizationCode extends AuthorizationCodeAbstract
         private Table\App\Code $appCodeTable,
         private Table\Firewall\Log $firewallLogTable,
         private IPResolver $ipResolver,
+        private Table\App $appTable,
+        private Service\OAuth2\Pkce $pkce,
+        private Service\OAuth2\ClientMetadata $clientMetadata,
     ) {
     }
 
@@ -71,9 +74,17 @@ class AuthorizationCode extends AuthorizationCodeAbstract
                 throw new InvalidRequestException('Your IP has sent to many requests please try again later');
             }
 
+            $isPublicClient = $credentials->getClientSecret() === '';
+            if ($isPublicClient) {
+                $app = $this->appTable->findOneByTenantAndAppKey($this->frameworkConfig->getTenantId(), $credentials->getClientId());
+                if ($app === null || !$this->clientMetadata->isPublicClient($app)) {
+                    throw new InvalidClientException('Unknown credentials');
+                }
+            }
+
             $code = $this->appCodeTable->getCodeByRequest(
                 $credentials->getClientId(),
-                $credentials->getClientSecret(),
+                $isPublicClient ? null : $credentials->getClientSecret(),
                 $grant->getCode(),
                 $grant->getRedirectUri(),
                 $this->frameworkConfig->getTenantId(),
@@ -93,10 +104,26 @@ class AuthorizationCode extends AuthorizationCodeAbstract
                 throw new InvalidGrantException('Code is expired');
             }
 
+            // PKCE, a public client must always have provided a code challenge
+            $codeChallenge = $code['code_challenge'] ?? null;
+            if (!empty($codeChallenge)) {
+                $codeVerifier = $grant->getCodeVerifier();
+                if (empty($codeVerifier) || !$this->pkce->verify($codeVerifier, $codeChallenge)) {
+                    throw new InvalidGrantException('Provided an invalid code verifier');
+                }
+            } elseif ($isPublicClient) {
+                throw new InvalidGrantException('Code was issued without a code challenge');
+            }
+
             // scopes
             $scopes = $this->scopeService->getValidScopes($this->frameworkConfig->getTenantId(), $code['scope'], (int) $code['app_id'], (int) $code['user_id']);
             if (empty($scopes)) {
                 throw new InvalidScopeException('No valid scope given');
+            }
+
+            // a code can only be used once
+            if ($this->appCodeTable->deleteById((int) $code['id']) !== 1) {
+                throw new InvalidGrantException('Code was already used');
             }
 
             $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'n/a';

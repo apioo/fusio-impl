@@ -14,6 +14,7 @@ class AppCodeTable extends \PSX\Sql\TableAbstract
     public const COLUMN_CODE = 'code';
     public const COLUMN_REDIRECT_URI = 'redirect_uri';
     public const COLUMN_SCOPE = 'scope';
+    public const COLUMN_CODE_CHALLENGE = 'code_challenge';
     public const COLUMN_DATE = 'date';
     public function getName(): string
     {
@@ -21,7 +22,7 @@ class AppCodeTable extends \PSX\Sql\TableAbstract
     }
     public function getColumns(): array
     {
-        return [self::COLUMN_ID => 0x3020000a, self::COLUMN_APP_ID => 0x20000a, self::COLUMN_USER_ID => 0x20000a, self::COLUMN_CODE => 0xa000ff, self::COLUMN_REDIRECT_URI => 0x40a000ff, self::COLUMN_SCOPE => 0xa003ff, self::COLUMN_DATE => 0x800000];
+        return [self::COLUMN_ID => 0x3020000a, self::COLUMN_APP_ID => 0x20000a, self::COLUMN_USER_ID => 0x20000a, self::COLUMN_CODE => 0xa000ff, self::COLUMN_REDIRECT_URI => 0x40a000ff, self::COLUMN_SCOPE => 0xa003ff, self::COLUMN_CODE_CHALLENGE => 0x40a00080, self::COLUMN_DATE => 0x800000];
     }
     /**
      * @return array<\Fusio\Impl\Table\Generated\AppCodeRow>
@@ -275,6 +276,43 @@ class AppCodeTable extends \PSX\Sql\TableAbstract
     {
         $condition = \PSX\Sql\Condition::withAnd();
         $condition->like('scope', $value);
+        return $this->doDeleteBy($condition);
+    }
+    /**
+     * @return array<\Fusio\Impl\Table\Generated\AppCodeRow>
+     * @throws \PSX\Sql\Exception\QueryException
+     */
+    public function findByCodeChallenge(string $value, ?int $startIndex = null, ?int $count = null, ?\Fusio\Impl\Table\Generated\AppCodeColumn $sortBy = null, ?\PSX\Sql\OrderBy $sortOrder = null): array
+    {
+        $condition = \PSX\Sql\Condition::withAnd();
+        $condition->like('code_challenge', $value);
+        return $this->doFindBy($condition, $startIndex, $count, $sortBy, $sortOrder);
+    }
+    /**
+     * @throws \PSX\Sql\Exception\QueryException
+     */
+    public function findOneByCodeChallenge(string $value): ?\Fusio\Impl\Table\Generated\AppCodeRow
+    {
+        $condition = \PSX\Sql\Condition::withAnd();
+        $condition->like('code_challenge', $value);
+        return $this->doFindOneBy($condition);
+    }
+    /**
+     * @throws \PSX\Sql\Exception\ManipulationException
+     */
+    public function updateByCodeChallenge(string $value, \Fusio\Impl\Table\Generated\AppCodeRow $record): int
+    {
+        $condition = \PSX\Sql\Condition::withAnd();
+        $condition->like('code_challenge', $value);
+        return $this->doUpdateBy($condition, $record->toRecord());
+    }
+    /**
+     * @throws \PSX\Sql\Exception\ManipulationException
+     */
+    public function deleteByCodeChallenge(string $value): int
+    {
+        $condition = \PSX\Sql\Condition::withAnd();
+        $condition->like('code_challenge', $value);
         return $this->doDeleteBy($condition);
     }
     /**
