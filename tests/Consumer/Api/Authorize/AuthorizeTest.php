@@ -470,6 +470,9 @@ JSON;
         $this->assertArrayNotHasKey('redirectUri', $data, $body);
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function ambiguousRedirectUriProvider(): array
     {
         return [

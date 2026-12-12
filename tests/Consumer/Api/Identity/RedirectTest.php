@@ -86,6 +86,9 @@ class RedirectTest extends DbTestCase
         $this->assertEquals(400, $response->getStatusCode(), $body);
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function invalidRedirectUriProvider(): array
     {
         return [
