@@ -10,6 +10,7 @@ class AppCodeRow implements \JsonSerializable, \PSX\Record\RecordableInterface
     private ?string $code = null;
     private ?string $redirectUri = null;
     private ?string $scope = null;
+    private ?string $codeChallenge = null;
     private ?\PSX\DateTime\LocalDateTime $date = null;
     public function setId(int $id): void
     {
@@ -59,6 +60,14 @@ class AppCodeRow implements \JsonSerializable, \PSX\Record\RecordableInterface
     {
         return $this->scope ?? throw new \PSX\Sql\Exception\NoValueAvailable('No value for required column "scope" was provided');
     }
+    public function setCodeChallenge(?string $codeChallenge): void
+    {
+        $this->codeChallenge = $codeChallenge;
+    }
+    public function getCodeChallenge(): ?string
+    {
+        return $this->codeChallenge;
+    }
     public function setDate(\PSX\DateTime\LocalDateTime $date): void
     {
         $this->date = $date;
@@ -77,6 +86,7 @@ class AppCodeRow implements \JsonSerializable, \PSX\Record\RecordableInterface
         $record->put('code', $this->code);
         $record->put('redirect_uri', $this->redirectUri);
         $record->put('scope', $this->scope);
+        $record->put('code_challenge', $this->codeChallenge);
         $record->put('date', $this->date);
         return $record;
     }
@@ -96,6 +106,7 @@ class AppCodeRow implements \JsonSerializable, \PSX\Record\RecordableInterface
         $row->code = isset($data['code']) && is_string($data['code']) ? $data['code'] : null;
         $row->redirectUri = isset($data['redirect_uri']) && is_string($data['redirect_uri']) ? $data['redirect_uri'] : null;
         $row->scope = isset($data['scope']) && is_string($data['scope']) ? $data['scope'] : null;
+        $row->codeChallenge = isset($data['code_challenge']) && is_string($data['code_challenge']) ? $data['code_challenge'] : null;
         $row->date = isset($data['date']) && $data['date'] instanceof \DateTimeInterface ? \PSX\DateTime\LocalDateTime::from($data['date']) : null;
         return $row;
     }

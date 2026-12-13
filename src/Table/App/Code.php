@@ -34,15 +34,19 @@ use PSX\Sql\Condition;
 class Code extends Generated\AppCodeTable
 {
     /**
-     * @return array{id: int, app_id: int, user_id: int, scope: string, date: string}|false
+     * The app secret is null for public clients, in this case the caller has to verify the PKCE code challenge
+     *
+     * @return array{id: int, app_id: int, user_id: int, scope: string, date: string, code_challenge: ?string}|false
      */
-    public function getCodeByRequest(string $appKey, string $appSecret, string $code, ?string $redirectUri, ?string $tenantId = null): array|false
+    public function getCodeByRequest(string $appKey, ?string $appSecret,string $code, ?string $redirectUri, ?string $tenantId = null): array|false
     {
         $condition = Condition::withAnd();
         $condition->equals('app.' . Generated\AppTable::COLUMN_TENANT_ID, $tenantId);
         $condition->equals('app.' . Generated\AppTable::COLUMN_STATUS, App::STATUS_ACTIVE);
         $condition->equals('app.' . Generated\AppTable::COLUMN_APP_KEY, $appKey);
-        $condition->equals('app.' . Generated\AppTable::COLUMN_APP_SECRET, $appSecret);
+        if ($appSecret !== null) {
+            $condition->equals('app.' . Generated\AppTable::COLUMN_APP_SECRET, $appSecret);
+        }
         $condition->equals('app_code.' . self::COLUMN_CODE, $code);
         $condition->equals('app_code.' . self::COLUMN_REDIRECT_URI, $redirectUri ?: '');
 
@@ -53,6 +57,7 @@ class Code extends Generated\AppCodeTable
                 'app_code.' . self::COLUMN_USER_ID,
                 'app_code.' . self::COLUMN_SCOPE,
                 'app_code.' . self::COLUMN_DATE,
+                'app_code.' . self::COLUMN_CODE_CHALLENGE,
             ])
             ->from('fusio_app_code', 'app_code')
             ->innerJoin('app_code', 'fusio_app', 'app', 'app_code.' . self::COLUMN_APP_ID . ' = app.' . Generated\AppTable::COLUMN_ID)

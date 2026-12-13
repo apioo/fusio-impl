@@ -20,6 +20,7 @@
 
 namespace Fusio\Impl\Service\WellKnown;
 
+use Fusio\Impl\Service\OAuth2\Pkce;
 use Fusio\Impl\Service\Security\JsonWebToken;
 use Fusio\Impl\Service\System\FrameworkConfig;
 use Fusio\Impl\Table;
@@ -44,6 +45,8 @@ readonly class OAuthAuthorizationServer
      *     issuer: string,
      *     authorization_endpoint: string,
      *     token_endpoint: string,
+     *     registration_endpoint?: string,
+     *     code_challenge_methods_supported: list<string>,
      *     token_endpoint_auth_methods_supported: list<string>,
      *     token_endpoint_auth_signing_alg_values_supported: list<string>,
      *     userinfo_endpoint: string,
@@ -56,11 +59,12 @@ readonly class OAuthAuthorizationServer
      */
     public function get(): array
     {
-        return [
+        $config = [
             'issuer' => $this->frameworkConfig->getUrl(),
             'authorization_endpoint' => $this->frameworkConfig->getDispatchUrl('authorization', 'authorize'),
             'token_endpoint' => $this->frameworkConfig->getDispatchUrl('authorization', 'token'),
-            'token_endpoint_auth_methods_supported' => ['client_secret_basic'],
+            'token_endpoint_auth_methods_supported' => ['client_secret_basic', 'none'],
+            'code_challenge_methods_supported' => [Pkce::METHOD_S256],
             'token_endpoint_auth_signing_alg_values_supported' => [JsonWebToken::ALG],
             'userinfo_endpoint' => $this->frameworkConfig->getDispatchUrl('authorization', 'whoami'),
             'scopes_supported' => $this->getScopes(),
@@ -69,6 +73,13 @@ readonly class OAuthAuthorizationServer
             'grant_types_supported' => ['authorization_code', 'client_credentials', 'password', 'refresh_token'],
             'service_documentation' => 'https://docs.fusio-project.org/',
         ];
+
+        // dynamic client registration is only needed for MCP clients
+        if ($this->frameworkConfig->isMCPEnabled()) {
+            $config['registration_endpoint'] = $this->frameworkConfig->getDispatchUrl('authorization', 'register');
+        }
+
+        return $config;
     }
 
     /**

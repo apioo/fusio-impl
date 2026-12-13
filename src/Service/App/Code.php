@@ -43,7 +43,7 @@ class Code
     /**
      * @param list<string> $scopes
      */
-    public function generateCode(int $appId, int $userId, ?string $redirectUri, array $scopes): string
+    public function generateCode(int $appId, int $userId, ?string $redirectUri, array $scopes, ?string $codeChallenge = null): string
     {
         $code = TokenGenerator::generateCode();
 
@@ -53,6 +53,7 @@ class Code
         $row->setCode($code);
         $row->setRedirectUri($redirectUri);
         $row->setScope(implode(',', $scopes));
+        $row->setCodeChallenge($codeChallenge);
         $row->setDate(LocalDateTime::now());
         $this->appCodeTable->create($row);
 

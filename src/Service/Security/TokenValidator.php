@@ -124,6 +124,38 @@ class TokenValidator
     }
 
     /**
+     * Asserts that a valid access token is provided without checking any operation scopes. This is used by endpoints
+     * like the MCP server where the scopes are checked later on for every invoked operation
+     *
+     * @throws UnauthorizedException
+     */
+    public function assertValidToken(?string $authorization, string $resourceMetadata): void
+    {
+        $params = [
+            'realm' => 'Fusio',
+            'resource_metadata' => $resourceMetadata,
+        ];
+
+        $parts = explode(' ', $authorization ?? '', 2);
+        $accessToken = $parts[1] ?? null;
+        if ($parts[0] !== 'Bearer' || empty($accessToken)) {
+            throw new UnauthorizedException('Missing bearer access token', 'Bearer', $params);
+        }
+
+        try {
+            if (str_contains($accessToken, '.')) {
+                $this->jsonWebToken->decode($accessToken);
+            }
+        } catch (UnexpectedValueException $e) {
+            throw new UnauthorizedException($e->getMessage(), 'Bearer', $params);
+        }
+
+        if (empty($this->tokenTable->findByAccessToken($this->frameworkConfig->getTenantId(), $accessToken))) {
+            throw new UnauthorizedException('Invalid access token', 'Bearer', $params);
+        }
+    }
+
+    /**
      * @throws InvalidScopeException
      * @throws UnexpectedValueException
      */

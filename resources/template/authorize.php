@@ -16,18 +16,21 @@
   <div class="mt-5 pb-5 mb-3 border-bottom">
     <?php if (!empty($error)): ?>
       <div class="alert alert-danger">
-        <?php echo $error; ?>
+        <?php echo htmlspecialchars((string) $error); ?>
       </div>
     <?php elseif (!empty($code)): ?>
       <p class="lead">The app has requested an access token, but no redirect uri was provided, you can provide the following code to
       the app to complete the authorization request:</p>
-      <pre>Code: <b><?php echo $code; ?></b></pre>
+      <pre>Code: <b><?php echo htmlspecialchars((string) $code); ?></b></pre>
     <?php else: ?>
       <form method="POST">
-        <p class="lead">The app <b><?php echo $app->name; ?></b> wants to access your account, it requests
+        <p class="lead">The app <b><?php echo htmlspecialchars((string) $app->name); ?></b> wants to access your account, it requests
         the following permissions:</p>
-        <?php if (!empty($app->url)): ?>
-          <p class="text-muted"><small>App: <a href="<?php echo $app->url; ?>"><?php echo $app->url; ?></a></small></p>
+        <?php if (!empty($app->url) && preg_match('~^https?://~i', (string) $app->url)): ?>
+          <p class="text-muted"><small>App: <a href="<?php echo htmlspecialchars((string) $app->url); ?>"><?php echo htmlspecialchars((string) $app->url); ?></a></small></p>
+        <?php endif; ?>
+        <?php if (!empty($redirectUri)): ?>
+          <p class="text-muted"><small>After your decision you are redirected to: <?php echo htmlspecialchars((string) $redirectUri); ?></small></p>
         <?php endif; ?>
         <div class="row row-cols-1 row-cols-lg-3 mt-3 mb-3">
           <?php foreach ($app->scopes ?? [] as $scope): ?>
@@ -35,11 +38,11 @@
               <div class="form-check overflow-hidden">
                 <input class="form-check-input" type="checkbox" name="scope_<?php echo $scope->id; ?>" id="scope_<?php echo $scope->id; ?>" value="on" checked>
                 <label class="fw-semibold" for="scope_<?php echo $scope->id; ?>">
-                  <?php echo $scope->name; ?>
+                  <?php echo htmlspecialchars((string) $scope->name); ?>
                 </label>
                 <?php if (!empty($scope->description)): ?>
                   <br>
-                  <small><?php echo $scope->description; ?></small>
+                  <small><?php echo htmlspecialchars((string) $scope->description); ?></small>
                 <?php endif; ?>
               </div>
             </div>

@@ -68,6 +68,7 @@ class AuthorizeController extends ControllerAbstract
     public function getAuthorize(
         #[Query('client_id')] ?string $clientId,
         #[Query('scope')] ?string $scope,
+        #[Query('redirect_uri')] ?string $redirectUri,
     ): Template {
         if (empty($clientId)) {
             return new Template(['error' => 'Provided no client id'], self::TEMPLATE_FILE, $this->reverseRouter, 400);
@@ -75,6 +76,7 @@ class AuthorizeController extends ControllerAbstract
 
         $data = [
             'app' => $this->appView->getEntityByAppKey($this->frameworkConfig->getTenantId(), $clientId, $scope),
+            'redirectUri' => $redirectUri,
         ];
 
         return new Template($data, self::TEMPLATE_FILE, $this->reverseRouter);
@@ -88,6 +90,8 @@ class AuthorizeController extends ControllerAbstract
         #[Query('redirect_uri')] ?string $redirectUri,
         #[Query('scope')] ?string $scope,
         #[Query('state')] ?string $state,
+        #[Query('code_challenge')] ?string $codeChallenge,
+        #[Query('code_challenge_method')] ?string $codeChallengeMethod,
         #[Body] Form $body,
     ): Template
     {
@@ -130,7 +134,7 @@ class AuthorizeController extends ControllerAbstract
         $request->setState($state);
         $request->setAllow($allow === 'Allow');
 
-        $response = $this->authorizeService->authorize($userId, $request);
+        $response = $this->authorizeService->authorize($userId, $request, $codeChallenge, $codeChallengeMethod);
 
         $redirectUri = $response->getRedirectUri();
         if (!empty($redirectUri)) {
