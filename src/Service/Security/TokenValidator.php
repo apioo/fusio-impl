@@ -104,6 +104,10 @@ class TokenValidator
 
             $user = $this->userRepository->get($token->getUserId());
             if ($user !== null) {
+                if ($user->getStatus() !== Table\User::STATUS_ACTIVE) {
+                    throw new UnauthorizedException('Invalid access token', 'Bearer', $params);
+                }
+
                 $context->setUser($user);
             } else {
                 $context->setUser(new Model\UserAnonymous());

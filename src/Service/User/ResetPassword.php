@@ -58,6 +58,10 @@ readonly class ResetPassword
             throw new StatusCode\NotFoundException('Could not find user');
         }
 
+        if ($user->getStatus() !== Table\User::STATUS_ACTIVE) {
+            throw new StatusCode\BadRequestException('Provided user is not active');
+        }
+
         $identityId = $user->getIdentityId();
         if (!empty($identityId)) {
             throw new StatusCode\BadRequestException('Provided user is not a local user');

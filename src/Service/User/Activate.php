@@ -38,6 +38,7 @@ readonly class Activate
     public function __construct(
         private Service\User $userService,
         private Service\User\Token $tokenService,
+        private Table\User $userTable,
         private Service\System\FrameworkConfig $frameworkConfig,
     ) {
     }
@@ -55,6 +56,11 @@ readonly class Activate
 
         $userId = $this->tokenService->getUser($context->getTenantId(), $token);
         if (!empty($userId)) {
+            $user = $this->userTable->find($userId);
+            if (!$user instanceof Table\Generated\UserRow || $user->getStatus() !== Table\User::STATUS_DISABLED) {
+                throw new StatusCode\BadRequestException('User can not be activated');
+            }
+
             $this->userService->changeStatus($userId, Table\User::STATUS_ACTIVE, $context);
         } else {
             throw new StatusCode\BadRequestException('Token is expired');
