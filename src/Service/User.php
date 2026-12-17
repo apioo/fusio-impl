@@ -210,11 +210,15 @@ class User
 
             $scopes = $user->getScopes();
             if ($scopes !== null) {
+                // only scopes which are also assigned to the acting user can be assigned, this needs to be resolved
+                // before we delete the existing scopes, since the acting user can be the user which is updated
+                $validScopes = $this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $scopes);
+
                 // delete existing scopes
                 $this->userScopeTable->deleteAllFromUser($existing->getId());
 
                 // add scopes
-                $this->insertScopes($context->getTenantId(), $existing->getId(), $scopes);
+                $this->insertScopes($context->getTenantId(), $existing->getId(), $validScopes);
             }
 
             $this->userTable->commit();
@@ -305,7 +309,7 @@ class User
     }
 
     /**
-     * @param list<string> $scopes
+     * @param list<string> $scopes already validated against the scopes of the acting user
      */
     private function insertScopes(?string $tenantId, int $userId, array $scopes): void
     {

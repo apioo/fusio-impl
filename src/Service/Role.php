@@ -70,7 +70,7 @@ readonly class Role
             $role->setId($roleId);
 
             // add scopes
-            $this->insertScopes($context->getTenantId(), $roleId, $role->getScopes());
+            $this->insertScopes($context->getTenantId(), $roleId, $context->getUserId(), $role->getScopes());
 
             $this->roleTable->commit();
         } catch (\Throwable $e) {
@@ -110,7 +110,7 @@ readonly class Role
                 $this->roleScopeTable->deleteAllFromRole($existing->getId());
 
                 // add scopes
-                $this->insertScopes($context->getTenantId(), $existing->getId(), $role->getScopes());
+                $this->insertScopes($context->getTenantId(), $existing->getId(), $context->getUserId(), $role->getScopes());
             }
 
             $this->roleTable->commit();
@@ -147,10 +147,12 @@ readonly class Role
     /**
      * @param list<string>|null $scopes
      */
-    private function insertScopes(?string $tenantId, int $roleId, ?array $scopes): void
+    private function insertScopes(?string $tenantId, int $roleId, int $userId, ?array $scopes): void
     {
         if (!empty($scopes)) {
-            $scopes = $this->scopeTable->getValidScopes($tenantId, $scopes);
+            // only scopes which are also assigned to the acting user can be assigned
+            $names = $this->scopeTable->getValidUserScopes($tenantId, $userId, $scopes);
+            $scopes = $this->scopeTable->getValidScopes($tenantId, $names);
 
             foreach ($scopes as $scope) {
                 $row = new Table\Generated\RoleScopeRow();
