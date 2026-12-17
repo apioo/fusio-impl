@@ -24,7 +24,7 @@ use Fusio\Impl\Service\Agent\OutputSchemaBuilder;
 use Fusio\Impl\Table\Generated\OperationRow;
 use Fusio\Model\Backend\DatabaseTable;
 use Fusio\Model\Common\FormContainer;
-use Mcp\Capability\Discovery\SchemaValidator;
+use Mcp\Server\Capability\Discovery\SchemaValidator;
 use PHPUnit\Framework\TestCase;
 use PSX\Schema\SchemaManager;
 

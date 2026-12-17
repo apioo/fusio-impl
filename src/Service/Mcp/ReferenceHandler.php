@@ -21,10 +21,10 @@
 namespace Fusio\Impl\Service\Mcp;
 
 use Closure;
-use Mcp\Capability\Registry\ElementReference;
-use Mcp\Capability\Registry\ReferenceHandlerInterface;
-use Mcp\Capability\Registry\ToolReference;
-use Mcp\Exception\InvalidArgumentException;
+use Mcp\Server\Capability\Registry\ElementReference;
+use Mcp\Server\Capability\Registry\ReferenceHandlerInterface;
+use Mcp\Server\Capability\Registry\ToolReference;
+use Mcp\Server\Exception\InvalidArgumentException;
 
 /**
  * ReferenceHandler

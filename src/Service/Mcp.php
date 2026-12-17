@@ -24,11 +24,12 @@ use Fusio\Impl\Base;
 use Fusio\Impl\Service\Mcp\SessionStore;
 use Fusio\Impl\Service\System\FrameworkConfig;
 use Fusio\Impl\Table;
-use Mcp\Capability\Registry;
-use Mcp\JsonRpc\MessageFactory;
+use Mcp\Server\Capability\Registry;
+use Mcp\Schema\MessageFactory;
 use Mcp\Schema\Implementation;
 use Mcp\Schema\ServerCapabilities;
-use Mcp\Server;
+use Mcp\Server\Server;
+use Mcp\Server\Session\SessionManager;
 use Mcp\Server\Configuration;
 use Mcp\Server\Handler;
 use Mcp\Server\Handler\Notification\NotificationHandlerInterface;
@@ -117,7 +118,7 @@ readonly class Mcp
             requestHandlers: $requestHandlers,
             notificationHandlers: $notificationHandlers,
             messageFactory: $messageFactory,
-            sessionManager: new Server\Session\SessionManager($sessionStore, $this->logger),
+            sessionManager: new SessionManager($sessionStore, $this->logger),
             logger: $this->logger,
         );
 
