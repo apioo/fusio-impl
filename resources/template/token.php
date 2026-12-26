@@ -17,13 +17,13 @@
     <p class="lead">You have successfully requested an Access-Token, please provide the Access-Token to your app, then you can close this window</p>
     <dl>
       <dt>Access-Token</dt>
-      <dd><?php echo $access_token ?? ''; ?></dd>
+      <dd><?php echo htmlspecialchars((string) ($access_token ?? ''), ENT_QUOTES, 'UTF-8'); ?></dd>
       <dt>Expires-In</dt>
-      <dd><?php echo $expires_in ?? ''; ?></dd>
+      <dd><?php echo htmlspecialchars((string) ($expires_in ?? ''), ENT_QUOTES, 'UTF-8'); ?></dd>
       <dt>Refresh-Token</dt>
-      <dd><?php echo $refresh_token ?? ''; ?></dd>
+      <dd><?php echo htmlspecialchars((string) ($refresh_token ?? ''), ENT_QUOTES, 'UTF-8'); ?></dd>
       <dt>Scope</dt>
-      <dd><?php echo $scope ?? ''; ?></dd>
+      <dd><?php echo htmlspecialchars((string) ($scope ?? ''), ENT_QUOTES, 'UTF-8'); ?></dd>
     </dl>
   </div>
   <p class="text-muted text-end pb-3"><small>powered by <a href="https://www.fusio-project.org/">Fusio</a></small></p>
