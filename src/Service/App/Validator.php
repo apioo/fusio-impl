@@ -20,11 +20,13 @@
 
 namespace Fusio\Impl\Service\App;
 
+use Fusio\Impl\Service\Security\RedirectUri;
 use Fusio\Impl\Service\Tenant\UsageLimiter;
 use Fusio\Impl\Table;
 use Fusio\Model\Backend\App;
 use PSX\Http\Exception as StatusCode;
 use PSX\Sql\Condition;
+use PSX\Uri\Exception\InvalidFormatException;
 
 /**
  * Validator
@@ -64,6 +66,20 @@ readonly class Validator
             if ($existing === null) {
                 throw new StatusCode\BadRequestException('App name must not be empty');
             }
+        }
+
+        $url = $app->getUrl();
+        if (!empty($url)) {
+            $this->assertUrl($url);
+        }
+    }
+
+    private function assertUrl(string $url): void
+    {
+        try {
+            RedirectUri::parse($url);
+        } catch (InvalidFormatException $e) {
+            throw new StatusCode\BadRequestException('Invalid url format', previous: $e);
         }
     }
 

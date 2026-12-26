@@ -54,7 +54,6 @@ class App
     {
         $this->assertMaxAppCount($context);
         $this->assertName($app->getName());
-        $this->assertUrl($app->getUrl());
 
         $rawScopes = $app->getScopes() ?? [];
         $rawScopes[] = 'authorization'; // automatically add the authorization scope which a user can not select
@@ -89,7 +88,6 @@ class App
 
         // validate data
         $this->assertName($app->getName());
-        $this->assertUrl($app->getUrl());
 
         $scopes = $this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $app->getScopes());
         if (empty($scopes)) {
@@ -122,15 +120,6 @@ class App
     {
         if (empty($name)) {
             throw new StatusCode\BadRequestException('Invalid name');
-        }
-    }
-
-    private function assertUrl(?string $url): void
-    {
-        if (!empty($url)) {
-            if (!filter_var($url, FILTER_VALIDATE_URL)) {
-                throw new StatusCode\BadRequestException('Invalid url format');
-            }
         }
     }
 
