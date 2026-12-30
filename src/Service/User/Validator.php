@@ -20,6 +20,7 @@
 
 namespace Fusio\Impl\Service\User;
 
+use Fusio\Impl\Authorization\UserContext;
 use Fusio\Impl\Service;
 use Fusio\Impl\Service\Tenant\UsageLimiter;
 use Fusio\Impl\Table;
@@ -40,6 +41,8 @@ readonly class Validator
         private Table\User $userTable,
         private Table\Role $roleTable,
         private Table\Plan $planTable,
+        private Table\User\Scope $userScopeTable,
+        private Table\Role\Scope $roleScopeTable,
         private Service\Config $configService,
         private UsageLimiter $usageLimiter,
     ) {
@@ -90,6 +93,23 @@ readonly class Validator
                     throw new StatusCode\BadRequestException('User password must not be empty');
                 }
             }
+        }
+    }
+
+    /**
+     * Ensures that the acting user can only assign a role which grants no scopes beyond his own, a user with the full
+     * backend scope can assign every role
+     */
+    public function assertAssignableRole(int $roleId, UserContext $context): void
+    {
+        $userScopes = Table\Scope::getNames($this->userScopeTable->getAvailableScopes($context->getTenantId(), $context->getUserId()));
+        if (in_array('backend', $userScopes, true)) {
+            return;
+        }
+
+        $roleScopes = Table\Scope::getNames($this->roleScopeTable->getAvailableScopes($roleId));
+        if (array_diff($roleScopes, $userScopes) !== []) {
+            throw new StatusCode\ForbiddenException('You can not assign a role which has more scopes than your own account');
         }
     }
 

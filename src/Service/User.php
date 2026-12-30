@@ -64,6 +64,7 @@ class User
         $this->validator->assert($user, $context->getTenantId());
 
         $roleId = $user->getRoleId();
+        $this->validator->assertAssignableRole($roleId, $context);
 
         try {
             $this->userTable->beginTransaction();
@@ -193,6 +194,11 @@ class User
         }
 
         $this->validator->assert($user, $context->getTenantId(), $existing);
+
+        $roleId = $user->getRoleId();
+        if ($roleId !== null && $roleId !== $existing->getRoleId()) {
+            $this->validator->assertAssignableRole($roleId, $context);
+        }
 
         try {
             $this->userTable->beginTransaction();

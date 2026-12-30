@@ -303,6 +303,30 @@ JSON;
         $this->assertStringStartsWith('User email already exists', $data->message);
     }
 
+    public function testPostRoleWithMoreScopes(): void
+    {
+        // restrict the acting user to user management, the token itself keeps its scopes
+        $scopeId = $this->connection->fetchOne('SELECT id FROM fusio_scope WHERE name = :name', ['name' => 'backend.user']);
+        $this->connection->delete('fusio_user_scope', ['user_id' => 1]);
+        $this->connection->insert('fusio_user_scope', ['user_id' => 1, 'scope_id' => $scopeId]);
+
+        $response = $this->sendRequest('/backend/user', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::BACKEND_ADMINISTRATOR,
+        ], json_encode([
+            'roleId'   => 1,
+            'status'   => 1,
+            'name'     => 'escalation',
+            'email'    => 'escalation@localhost.com',
+            'password' => 'fooo123!',
+        ]));
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals(403, $response->getStatusCode(), $body);
+        $this->assertEmpty($this->connection->fetchOne('SELECT id FROM fusio_user WHERE name = :name', ['name' => 'escalation']));
+    }
+
     public function testPut(): void
     {
         $response = $this->sendRequest('/backend/user', 'PUT', [
