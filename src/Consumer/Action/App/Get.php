@@ -25,6 +25,7 @@ use Fusio\Engine\ContextInterface;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Consumer\View;
+use Fusio\Impl\Service\Security\CallerScope;
 use Fusio\Impl\Table;
 use PSX\Http\Exception as StatusCode;
 
@@ -37,7 +38,7 @@ use PSX\Http\Exception as StatusCode;
  */
 readonly class Get implements ActionInterface
 {
-    public function __construct(private View\App $view)
+    public function __construct(private View\App $view, private CallerScope $callerScope)
     {
     }
 
@@ -54,6 +55,11 @@ readonly class Get implements ActionInterface
 
         if ($app['status'] == Table\App::STATUS_DELETED) {
             throw new StatusCode\GoneException('App was deleted');
+        }
+
+        // with the secret the caller could obtain a token which has all scopes of the app
+        if (!$this->callerScope->covers($app['scopes'] ?? [])) {
+            unset($app['appSecret']);
         }
 
         return $app;

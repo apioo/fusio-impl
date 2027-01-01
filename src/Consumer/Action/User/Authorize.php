@@ -24,6 +24,7 @@ use Fusio\Engine\ActionInterface;
 use Fusio\Engine\ContextInterface;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
+use Fusio\Impl\Service\Security\CallerScope;
 use Fusio\Impl\Service\User\Authorize as UserAuthorize;
 use Fusio\Model\Consumer\AuthorizeRequest;
 
@@ -36,7 +37,7 @@ use Fusio\Model\Consumer\AuthorizeRequest;
  */
 readonly class Authorize implements ActionInterface
 {
-    public function __construct(private UserAuthorize $authorizeService)
+    public function __construct(private UserAuthorize $authorizeService, private CallerScope $callerScope)
     {
     }
 
@@ -45,6 +46,9 @@ readonly class Authorize implements ActionInterface
         $body = $request->getPayload();
 
         assert($body instanceof AuthorizeRequest);
+
+        // otherwise an app could grant itself further scopes without the consent of the user
+        $this->callerScope->assertFullAccess($context->getTenantId(), $context->getUser()->getId());
 
         return $this->authorizeService->authorize(
             $context->getUser()->getId(),

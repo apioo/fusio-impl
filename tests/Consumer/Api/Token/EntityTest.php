@@ -35,6 +35,8 @@ use Fusio\Impl\Tests\Normalizer;
  */
 class EntityTest extends DbTestCase
 {
+    use \Fusio\Impl\Tests\FullAccessToken;
+
     public function testGet(): void
     {
         $response = $this->sendRequest('/consumer/token/2', 'GET', [
@@ -83,8 +85,24 @@ JSON;
         $this->assertEquals(404, $response->getStatusCode(), $body);
     }
 
+    public function testPutNarrowToken(): void
+    {
+        // token 3 holds the scope bar which the calling token does not hold
+        $response = $this->sendRequest('/consumer/token/3', 'PUT', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'name' => 'baz',
+            'expire' => new \DateTime()->add(new \DateInterval('P4D'))->format('Y-m-d'),
+        ]));
+
+        $this->assertEquals(403, $response->getStatusCode(), (string) $response->getBody());
+    }
+
     public function testPut(): void
     {
+        $this->grantAllScopes();
+
         $response = $this->sendRequest('/consumer/token/3', 'PUT', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::DEVELOPER_CONSUMER,

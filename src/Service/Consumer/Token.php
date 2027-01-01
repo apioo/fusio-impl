@@ -45,6 +45,7 @@ class Token
         private Table\Token $tokenTable,
         private Table\Scope $scopeTable,
         private IPResolver $ipResolver,
+        private Service\Security\CallerScope $callerScope,
     ) {
     }
 
@@ -55,7 +56,8 @@ class Token
         $rawScopes = $token->getScopes() ?? [];
         $rawScopes[] = 'authorization'; // automatically add the authorization scope which a user can not select
 
-        $scopes = $this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $rawScopes);
+        // a token can not create a token which has more scopes than itself
+        $scopes = $this->callerScope->filter($this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $rawScopes));
         if (empty($scopes)) {
             throw new StatusCode\BadRequestException('Provide at least one valid scope for the token');
         }
@@ -93,6 +95,11 @@ class Token
 
         if ($existing->getUserId() != $context->getUserId()) {
             throw new StatusCode\BadRequestException('Token does not belong to the user');
+        }
+
+        // the refreshed token is returned to the caller so it must not have more scopes than the calling token
+        if (!$this->callerScope->covers(explode(',', $existing->getScope()))) {
+            throw new StatusCode\ForbiddenException('You can not refresh a token which has more scopes than your access token');
         }
 
         $expire = $token->getExpire();

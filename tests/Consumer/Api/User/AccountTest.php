@@ -33,6 +33,21 @@ use Fusio\Impl\Tests\Normalizer;
  */
 class AccountTest extends DbTestCase
 {
+    use \Fusio\Impl\Tests\FullAccessToken;
+
+    public function testPutNarrowToken(): void
+    {
+        // a token without all scopes of the user must not change the email address
+        $response = $this->sendRequest('/consumer/account', 'PUT', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'email' => 'foo@bar.com',
+        ]));
+
+        $this->assertEquals(403, $response->getStatusCode(), (string) $response->getBody());
+    }
+
     public function testGet(): void
     {
         $response = $this->sendRequest('/consumer/account', 'GET', [
@@ -111,6 +126,8 @@ JSON;
 
     public function testPut(): void
     {
+        $this->grantAllScopes();
+
         $response = $this->sendRequest('/consumer/account', 'PUT', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::DEVELOPER_CONSUMER,

@@ -36,8 +36,12 @@ use PSX\Sql\TableManagerInterface;
  */
 class EntityTest extends DbTestCase
 {
+    use \Fusio\Impl\Tests\FullAccessToken;
+
     public function testGet(): void
     {
+        $this->grantAllScopes();
+
         $response = $this->sendRequest('/consumer/app/3', 'GET', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::DEVELOPER_CONSUMER,
@@ -126,8 +130,38 @@ JSON;
         $this->assertEquals(404, $response->getStatusCode(), $body);
     }
 
+    public function testGetHidesSecretForNarrowToken(): void
+    {
+        // the token does not hold the scopes foo and bar of the app
+        $response = $this->sendRequest('/consumer/app/3', 'GET', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ]);
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals(200, $response->getStatusCode(), $body);
+        $this->assertObjectNotHasProperty('appSecret', json_decode($body), $body);
+    }
+
+    public function testPutNarrowToken(): void
+    {
+        $response = $this->sendRequest('/consumer/app/3', 'PUT', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'name'   => 'Bar',
+            'url'    => 'http://microsoft.com',
+            'scopes' => ['authorization']
+        ]));
+
+        $this->assertEquals(403, $response->getStatusCode(), (string) $response->getBody());
+    }
+
     public function testPut(): void
     {
+        $this->grantAllScopes();
+
         $response = $this->sendRequest('/consumer/app/3', 'PUT', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::DEVELOPER_CONSUMER,

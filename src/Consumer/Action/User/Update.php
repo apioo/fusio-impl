@@ -25,6 +25,7 @@ use Fusio\Engine\ContextInterface;
 use Fusio\Engine\ParametersInterface;
 use Fusio\Engine\RequestInterface;
 use Fusio\Impl\Service\Consumer\User;
+use Fusio\Impl\Service\Security\CallerScope;
 use Fusio\Impl\Service\System\ContextFactory;
 use Fusio\Impl\Service\TypeSystem\KindBuilder;
 use Fusio\Model\Common\Message;
@@ -39,7 +40,7 @@ use Fusio\Model\Consumer\UserAccount;
  */
 readonly class Update implements ActionInterface
 {
-    public function __construct(private User $userService, private ContextFactory $contextFactory)
+    public function __construct(private User $userService, private ContextFactory $contextFactory, private CallerScope $callerScope)
     {
     }
 
@@ -49,10 +50,12 @@ readonly class Update implements ActionInterface
 
         assert($body instanceof UserAccount);
 
-        $this->userService->update(
-            $body,
-            $this->contextFactory->newActionContext($context)
-        );
+        $userContext = $this->contextFactory->newActionContext($context);
+
+        // whoever controls the email address can reset the password and obtain all scopes of the account
+        $this->callerScope->assertFullAccess($userContext->getTenantId(), $userContext->getUserId());
+
+        $this->userService->update($body, $userContext);
 
         return [
             'kind' => KindBuilder::build(Message::class),

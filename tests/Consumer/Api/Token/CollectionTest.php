@@ -34,6 +34,8 @@ use Fusio\Impl\Tests\Normalizer;
  */
 class CollectionTest extends DbTestCase
 {
+    use \Fusio\Impl\Tests\FullAccessToken;
+
     public function testGet(): void
     {
         $response = $this->sendRequest('/consumer/token', 'GET', [
@@ -171,8 +173,27 @@ JSON;
         $this->assertStringStartsWith('Missing authorization header', $data->message);
     }
 
+    public function testPostNarrowToken(): void
+    {
+        // the token holds only consumer and authorization, so it must not obtain foo and bar which the user holds
+        $response = $this->sendRequest('/consumer/token', 'POST', [
+            'User-Agent'    => 'Fusio TestCase',
+            'Authorization' => Authorization::DEVELOPER_CONSUMER,
+        ], json_encode([
+            'name' => 'Foo',
+            'expire' => new \DateTime()->add(new \DateInterval('P4D'))->format('Y-m-d'),
+            'scopes' => ['foo', 'bar']
+        ]));
+
+        $body = (string) $response->getBody();
+
+        $this->assertEquals('authorization', json_decode($body)->scope ?? null, $body);
+    }
+
     public function testPost(): void
     {
+        $this->grantAllScopes();
+
         $response = $this->sendRequest('/consumer/token', 'POST', [
             'User-Agent'    => 'Fusio TestCase',
             'Authorization' => Authorization::DEVELOPER_CONSUMER,

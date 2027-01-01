@@ -34,6 +34,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class AuthorizeTest extends DbTestCase
 {
+    use \Fusio\Impl\Tests\FullAccessToken;
+
     private ?int $scopeFooId = null;
     
     private ?int $scopeBarId = null;
@@ -41,6 +43,8 @@ class AuthorizeTest extends DbTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->grantAllScopes();
 
         $this->scopeFooId = Fixture::getReference('fusio_scope', 'foo')->resolve($this->connection);
         $this->scopeBarId = Fixture::getReference('fusio_scope', 'bar')->resolve($this->connection);

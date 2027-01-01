@@ -41,9 +41,13 @@ class App
     private Service\Config $configService;
     private Table\App $appTable;
     private Table\Scope $scopeTable;
+    private Table\App\Scope $appScopeTable;
+    private Service\Security\CallerScope $callerScope;
 
-    public function __construct(Service\App $appService, Service\Config $configService, Table\App $appTable, Table\Scope $scopeTable)
+    public function __construct(Service\App $appService, Service\Config $configService, Table\App $appTable, Table\Scope $scopeTable, Table\App\Scope $appScopeTable, Service\Security\CallerScope $callerScope)
     {
+        $this->appScopeTable = $appScopeTable;
+        $this->callerScope = $callerScope;
         $this->appService = $appService;
         $this->configService = $configService;
         $this->appTable = $appTable;
@@ -58,7 +62,8 @@ class App
         $rawScopes = $app->getScopes() ?? [];
         $rawScopes[] = 'authorization'; // automatically add the authorization scope which a user can not select
 
-        $scopes = $this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $rawScopes);
+        // a token can not create an app which has more scopes than itself
+        $scopes = $this->callerScope->filter($this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $rawScopes));
         if (empty($scopes)) {
             throw new StatusCode\BadRequestException('Provide at least one valid scope for the app');
         }
@@ -86,10 +91,17 @@ class App
             throw new StatusCode\BadRequestException('App does not belong to the user');
         }
 
+        // an app with more scopes than the calling token can not be changed, i.e. changing the url would allow to
+        // receive the authorization codes of this app
+        $appScopes = Table\Scope::getNames($this->appScopeTable->getAvailableScopes($context->getTenantId(), $existing->getId()));
+        if (!$this->callerScope->covers($appScopes)) {
+            throw new StatusCode\ForbiddenException('You can not change an app which has more scopes than your access token');
+        }
+
         // validate data
         $this->assertName($app->getName());
 
-        $scopes = $this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $app->getScopes());
+        $scopes = $this->callerScope->filter($this->scopeTable->getValidUserScopes($context->getTenantId(), $context->getUserId(), $app->getScopes()));
         if (empty($scopes)) {
             throw new StatusCode\BadRequestException('Provide at least one valid scope for the app');
         }
