@@ -2,6 +2,7 @@
 
 namespace Fusio\Impl\Tests\Service\Webhook;
 
+use Fusio\Impl\Service\Security\EndpointGuard;
 use Fusio\Impl\Service\Webhook\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,8 @@ class ValidatorUrlTest extends TestCase
             ['http://169.254.170.2/'], ['http://[fd00:ec2::254]/'], ['http://metadata.google.internal/'],
             ['http://metadata/'], ['http://100.100.100.200/'], ['http://168.63.129.16/'],
             ['http://host.docker.internal/'],
+            ['http://127.0.0.2/'], ['http://127.1/'], ['http://2130706433/'], ['http://0x7f000001/'],
+            ['http://2852039166/'], ['http://0177.0.0.1/'],['http://[0:0:0:0:0:0:0:1]/'], ['http://[::ffff:7f00:1]/'], ['http://[fe80::1]/'],
             ['file:///etc/passwd'], ['gopher://1.1.1.1/'], ['http://user:pw@8.8.8.8/'],
         ];
     }
@@ -56,6 +59,7 @@ class ValidatorUrlTest extends TestCase
         $reflection = new \ReflectionClass(Validator::class);
         $validator = $reflection->newInstanceWithoutConstructor();
         $method = $reflection->getMethod('assertUrl');
+        $reflection->getProperty('endpointGuard')->setValue($validator, new EndpointGuard());
         $method->invoke($validator, $url);
     }
 }

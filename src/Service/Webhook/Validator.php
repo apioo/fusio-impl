@@ -20,6 +20,7 @@
 
 namespace Fusio\Impl\Service\Webhook;
 
+use Fusio\Impl\Service\Security\EndpointGuard;
 use Fusio\Impl\Service\Tenant\UsageLimiter;
 use Fusio\Impl\Table;
 use Fusio\Model\Backend\Webhook;
@@ -34,36 +35,11 @@ use PSX\Http\Exception as StatusCode;
  */
 readonly class Validator
 {
-    /**
-     * Hosts which are not allowed as webhook endpoint (loopback and cloud metadata services). Hosts ending with
-     * ".localhost" are blocked too. The hosts are matched literally and are not resolved
-     */
-    private const array BLOCKED_HOSTS = [
-        'localhost',
-        'localhost.localdomain',
-        'ip6-localhost',
-        'ip6-loopback',
-        '127.0.0.1',
-        '0.0.0.0',
-        '::1',
-        '::',
-        '::ffff:127.0.0.1',
-        'host.docker.internal',
-        'gateway.docker.internal',
-        'metadata',
-        'metadata.google.internal',
-        '169.254.169.254',
-        '169.254.170.2',
-        'fd00:ec2::254',
-        '100.100.100.200',
-        '168.63.129.16',
-        '192.0.0.192',
-    ];
-
     public function __construct(
         private Table\Event $eventTable,
         private Table\User $userTable,
-        private UsageLimiter $usageLimiter
+        private UsageLimiter $usageLimiter,
+        private EndpointGuard $endpointGuard
     ) {
     }
 
@@ -131,8 +107,7 @@ readonly class Validator
             throw new StatusCode\BadRequestException('Webhook endpoint must not contain credentials');
         }
 
-        $host = strtolower(rtrim(trim($parts['host'], '[]'), '.'));
-        if (in_array($host, self::BLOCKED_HOSTS, true) || str_ends_with($host, '.localhost')) {
+        if ($this->endpointGuard->isBlockedHost($parts['host'])) {
             throw new StatusCode\BadRequestException('Webhook endpoint must not point to a loopback or metadata address');
         }
     }
